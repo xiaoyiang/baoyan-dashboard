@@ -97,4 +97,10 @@
 
 ## 📄 许可证
 
-[MIT License](LICENSE) —— 可自由使用、修改、分发
+[CC BY-NC 4.0（署名-非商业性使用）](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)
+
+- ✅ 可自由使用、学习、修改、分享本作品
+- ✅ 二次创作需**署名**（注明原作者与原仓库链接）
+- ❌ **不得用于商业目的**
+
+如需商业授权，请联系仓库所有者。
