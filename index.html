@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>保研投递工作台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d1117;--surface:#161b22;--card:#1c2128;--card-hover:#22272e;
+  --border:#30363d;--border-light:#21262d;
+  --primary:#7c5cff;--primary-dim:#5a3fd0;
+  --green:#3fb950;--green-bg:rgba(63,185,80,.12);
+  --amber:#d29922;--amber-bg:rgba(210,153,34,.12);
+  --red:#f85149;--red-bg:rgba(248,81,73,.12);
+  --gray:#6e7681;--gray-bg:rgba(110,118,129,.1);
+  --text:#e6edf3;--text-dim:#8b949e;--text-muted:#484f58;
+  --radius:12px;--radius-sm:8px;
+}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Segoe UI','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  min-height:100vh;line-height:1.6;
+}
+/* Header */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(13,17,23,.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.header-left{display:flex;align-items:center;gap:14px}
+.logo{
+  width:42px;height:42px;border-radius:10px;
+  background:linear-gradient(135deg,var(--primary),#9d7aff);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+.header h1{font-size:19px;font-weight:700;letter-spacing:.5px}
+.header .date{font-size:12px;color:var(--text-dim);margin-top:1px}
+.stats{display:flex;gap:8px}
+.stat{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:6px 14px;text-align:center;min-width:72px;
+}
+.stat .num{font-size:20px;font-weight:700;line-height:1.2}
+.stat .lbl{font-size:11px;color:var(--text-dim)}
+.stat.reviewing .num{color:var(--amber)}
+.stat.interview .num{color:var(--green)}
+.stat.rejected .num{color:var(--gray)}
+.btn{
+  border:none;border-radius:var(--radius-sm);padding:9px 18px;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dim);transform:translateY(-1px)}
+.btn-ghost{background:var(--card);color:var(--text-dim);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--text-dim)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid transparent}
+.btn-danger:hover{background:rgba(248,81,73,.2)}
+.btn-green{background:var(--green-bg);color:var(--green);border:1px solid transparent}
+.btn-green:hover{background:rgba(63,185,80,.18)}
+.btn-amber{background:var(--amber-bg);color:var(--amber);border:1px solid transparent}
+.btn-amber:hover{background:rgba(210,153,34,.18)}
+
+/* Overdue Banner */
+.banner{
+  margin:12px 24px 0;padding:12px 18px;border-radius:var(--radius-sm);
+  background:var(--red-bg);border:1px solid rgba(248,81,73,.3);
+  display:flex;align-items:center;gap:10px;font-size:14px;
+}
+.banner-icon{font-size:18px}
+.banner .schools{color:var(--red);font-weight:600}
+
+/* Main Layout */
+.app-wrapper{display:flex;max-width:1600px;margin:0 auto;min-height:calc(100vh - 72px)}
+.sidebar{
+  width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);
+  padding:20px 14px;position:sticky;top:72px;height:calc(100vh - 72px);overflow-y:auto;
+}
+.sidebar-title{
+  font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;
+  letter-spacing:1px;padding:0 14px 10px;
+}
+.sidebar-tabs{display:flex;flex-direction:column;gap:4px}
+.sidebar-divider{height:1px;background:var(--border);margin:10px 0}
+.tab{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-sm);
+  cursor:pointer;transition:all .2s;border:1px solid transparent;
+  font-size:14px;font-weight:500;color:var(--text-dim);
+}
+.tab:hover{background:var(--card);color:var(--text)}
+.tab.active{background:var(--card);border-color:var(--border)}
+.tab.active.reviewing{color:var(--amber);background:var(--amber-bg);border-color:rgba(210,153,34,.2)}
+.tab.active.interview{color:var(--green);background:var(--green-bg);border-color:rgba(63,185,80,.2)}
+.tab.active.rejected{color:var(--gray);background:var(--gray-bg);border-color:rgba(110,118,129,.2)}
+.tab.active.result{color:#a78bfa;background:rgba(124,92,255,.1);border-color:rgba(124,92,255,.25)}
+.tab-icon{font-size:16px}
+.tab-label{flex:1}
+.tab-count{
+  background:var(--bg);border:1px solid var(--border);border-radius:20px;
+  padding:1px 8px;font-size:12px;font-weight:600;min-width:24px;text-align:center;
+}
+.tab.active .tab-count{border-color:var(--text-muted)}
+
+.content-wrapper{flex:1;min-width:0;padding:16px 24px 40px}
+.content-area{min-height:200px}
+.content-area.all-mode{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col-section{display:none}
+.col-section.active{display:block;animation:fadeIn .2s}
+.content-area.all-mode .col-section{display:block}
+.col-section > div[id^="list"]{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:12px;
+}
+.content-area.all-mode .col-section > div[id^="list"]{
+  grid-template-columns:1fr;
+}
+.col-header{
+  display:flex;align-items:center;gap:8px;padding:0 4px 10px;
+  font-size:15px;font-weight:700;
+}
+.col-header .count{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:1px 10px;font-size:12px;color:var(--text-dim);font-weight:600;
+}
+.col-reviewing .col-header{color:var(--amber)}
+.col-interview .col-header{color:var(--green)}
+.col-rejected .col-header{color:var(--gray)}
+.col-result .col-header{color:#a78bfa}
+
+/* Card - new design with status band + countdown panel */
+.card-new{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:all .2s;position:relative;
+  display:flex;flex-direction:column;
+}
+.card-new:hover{border-color:var(--text-muted);box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.icon-btn{
+  width:28px;height:28px;border:1px solid var(--border);border-radius:6px;
+  background:var(--card);color:var(--text-dim);cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--text-dim);background:var(--card-hover)}
+.icon-btn.danger:hover{color:var(--red);border-color:var(--red)}
+
+/* Status band on top - colored */
+.card-status-band{
+  padding:12px 60px 12px 14px;display:flex;align-items:center;gap:8px;
+  font-size:16px;font-weight:700;
+}
+.card-status-band.reviewing{background:rgba(210,153,34,.12);color:var(--amber);border-bottom:1px solid rgba(210,153,34,.2)}
+.card-status-band.interview{background:rgba(63,185,80,.12);color:var(--green);border-bottom:1px solid rgba(63,185,80,.2)}
+.card-status-band.rejected{background:rgba(139,148,158,.12);color:var(--gray);border-bottom:1px solid rgba(139,148,158,.2)}
+.card-status-band.result{background:rgba(124,92,255,.1);color:#a78bfa;border-bottom:1px solid rgba(124,92,255,.25)}
+.card-status-band .status-icon{font-size:18px}
+.card-status-band .status-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.card-status-band .status-pill{
+  flex-shrink:0;font-size:11px;font-weight:600;
+  padding:2px 8px;border-radius:10px;
+  background:rgba(255,255,255,.5);
+}
+.card-status-band.interview .status-pill{background:rgba(63,185,80,.15)}
+.card-status-band.rejected .status-pill{background:rgba(139,148,158,.18)}
+.card-status-band.result .status-pill{background:rgba(124,92,255,.15)}
+
+/* Main content area: school info on left, countdown on right */
+.card-main{
+  display:grid;grid-template-columns:1fr auto;gap:12px;
+  padding:14px 14px 12px;flex:1;
+}
+.card-left{min-width:0}
+.card-actions{
+  position:absolute;top:8px;right:10px;display:flex;gap:4px;
+  opacity:.6;transition:opacity .2s;
+}
+.card-new:hover .card-actions{opacity:1}
+.school-name{font-size:16px;font-weight:700;color:var(--text)}
+.school-sub{font-size:12px;color:var(--text-dim);margin-top:2px}
+.card-info{margin-top:8px;font-size:12px;color:var(--text-dim);display:flex;flex-direction:column;gap:3px}
+.card-info-row{display:flex;align-items:center;gap:6px;line-height:1.5}
+.card-info-row .label{color:var(--text-muted);min-width:42px;flex-shrink:0}
+.card-info-row .val{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Countdown panel on the right */
+.countdown-panel{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px 14px;border-radius:10px;min-width:90px;min-height:80px;
+  background:rgba(124,92,255,.06);
+}
+.countdown-panel.urgent{background:rgba(248,81,73,.1)}
+.countdown-panel.warning{background:rgba(210,153,34,.1)}
+.countdown-panel.normal{background:rgba(63,185,80,.08)}
+.countdown-panel.passed{background:rgba(139,148,158,.08)}
+.countdown-panel.overdue{background:rgba(248,81,73,.12)}
+.countdown-panel .label{font-size:11px;color:var(--text-dim);margin-bottom:2px;white-space:nowrap}
+.countdown-panel .num{
+  font-size:30px;font-weight:800;line-height:1;color:var(--text);
+  font-feature-settings:"tnum";letter-spacing:-1px;
+}
+.countdown-panel.urgent .num{color:var(--red)}
+.countdown-panel.warning .num{color:var(--amber)}
+.countdown-panel.normal .num{color:var(--green)}
+.countdown-panel.passed .num,.countdown-panel.overdue .num{color:var(--gray)}
+.countdown-panel .unit{font-size:11px;color:var(--text-dim);margin-top:3px}
+.countdown-panel .sub{font-size:10px;color:var(--text-muted);margin-top:2px}
+
+/* Action buttons below */
+.card-bottom{padding:0 14px 12px;display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.card-bottom .btn{flex:0 0 auto}
+
+/* Ticket recommendation */
+.ticket-box{
+  margin:0 14px 12px;padding:10px 12px;border-radius:var(--radius-sm);
+  background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.2);
+  font-size:13px;
+}
+.ticket-box .ticket-title{font-weight:600;color:var(--primary);margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.ticket-box .ticket-detail{color:var(--text-dim);font-size:12px;line-height:1.7}
+.ticket-box .ticket-action{margin-top:6px}
+.ticket-box .ticket-action a{
+  color:var(--primary);text-decoration:none;font-weight:600;font-size:12px;
+  border:1px solid rgba(124,92,255,.3);padding:3px 10px;border-radius:6px;display:inline-block;
+}
+.ticket-box .ticket-action a:hover{background:rgba(124,92,255,.15)}
+.ticket-urgent{background:var(--red-bg);border-color:rgba(248,81,73,.25)}
+.ticket-urgent .ticket-title{color:var(--red)}
+.ticket-urgent .ticket-action a{color:var(--red);border-color:rgba(248,81,73,.3)}
+
+/* Overdue prompt */
+.overdue-prompt{
+  margin-top:10px;padding:8px 12px;border-radius:var(--radius-sm);
+  background:var(--red-bg);border:1px solid rgba(248,81,73,.3);
+  font-size:13px;color:var(--red);display:flex;align-items:center;gap:6px;
+  animation:blink 3s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes toastIn{from{transform:translateX(-50%) translateY(-10px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+
+/* Empty State */
+.empty{
+  text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;
+  border:2px dashed var(--border);border-radius:var(--radius);
+}
+
+/* Sync indicator */
+.sync-bar{
+  display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);
+  padding:0 4px 10px;
+}
+.sync-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--green);
+  animation:syncPulse 2s infinite;
+}
+@keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-dot.offline{background:var(--gray);animation:none}
+
+/* Touch optimization */
+@media(hover:none) and (pointer:coarse){
+  .card-actions{opacity:1!important}
+  .tab{padding:14px}
+  .icon-btn{width:36px;height:36px;font-size:16px}
+  .btn{min-height:40px}
+  .choice-btn{padding:24px 18px}
+}
+
+/* Modal */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.active{display:flex;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  max-width:480px;width:100%;max-height:85vh;overflow-y:auto;
+  animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{
+  padding:18px 22px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.modal-header h2{font-size:17px;font-weight:700}
+.modal-close{
+  width:30px;height:30px;border:none;background:transparent;color:var(--text-dim);
+  cursor:pointer;font-size:18px;border-radius:6px;
+}
+.modal-close:hover{background:var(--card);color:var(--text)}
+.modal-body{padding:22px}
+.modal-footer{padding:0 22px 22px;display:flex;gap:10px;justify-content:flex-end}
+
+/* Form */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:6px}
+.form-group label .req{color:var(--red)}
+.form-input,.form-select,.form-textarea{
+  width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:9px 12px;color:var(--text);font-size:14px;font-family:inherit;transition:border-color .2s;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{
+  outline:none;border-color:var(--primary);
+}
+.form-textarea{resize:vertical;min-height:60px}
+.form-row{display:flex;gap:12px}
+.form-row .form-group{flex:1}
+.form-hint{font-size:12px;color:var(--text-muted);margin-top:4px}
+
+/* Choice buttons */
+.choice-group{display:flex;gap:12px}
+.choice-btn{
+  flex:1;padding:18px;border:2px solid var(--border);border-radius:var(--radius);
+  background:var(--card);color:var(--text);cursor:pointer;transition:all .2s;
+  text-align:center;font-size:15px;font-weight:600;
+}
+.choice-btn:hover{border-color:var(--text-dim);transform:translateY(-2px)}
+.choice-btn.yes:hover{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.choice-btn.no:hover{border-color:var(--gray);color:var(--text-dim);background:var(--gray-bg)}
+.choice-btn .emoji{font-size:28px;display:block;margin-bottom:6px}
+
+/* Settings */
+.settings-row{
+  display:flex;align-items:center;gap:10px;padding:0 4px 10px;
+  font-size:13px;color:var(--text-dim);
+}
+.settings-row .form-input{width:auto;max-width:120px;padding:5px 10px;font-size:13px}
+
+/* Tablet */
+@media(max-width:1024px){
+  .header{padding:12px 16px}
+  .header h1{font-size:17px}
+  .sidebar{width:180px;padding:16px 10px}
+  .content-wrapper{padding:14px 16px 40px}
+  .content-area.all-mode{grid-template-columns:1fr 1fr;gap:12px}
+  .col-section > div[id^="list"]{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .stat{padding:5px 10px;min-width:60px}
+  .stat .num{font-size:17px}
+}
+
+/* Mobile */
+@media(max-width:600px){
+  .sidebar{width:56px;padding:16px 4px}
+  .sidebar-title{display:none}
+  .tab-label{display:none}
+  .tab-count{display:none}
+  .sidebar-add-btn{font-size:16px;padding:9px}
+  .content-wrapper{padding:10px 10px 40px}
+  .content-area.all-mode{grid-template-columns:1fr}
+  .col-section > div[id^="list"]{grid-template-columns:1fr}
+  .stats{display:none}
+  .header{padding:10px 12px}
+  .header h1{font-size:15px}
+  .header .date{font-size:11px}
+  .logo{width:36px;height:36px;font-size:18px}
+  .btn-primary{padding:8px 12px;font-size:13px}
+  .modal{max-width:100%;border-radius:12px 12px 0 0;max-height:90vh}
+  .modal-overlay{align-items:flex-end;padding:0}
+  .modal-body{padding:16px}
+  .modal-footer{padding:0 16px 16px}
+  .form-row{flex-direction:column}
+  .choice-group{flex-direction:column}
+  .card-new{padding:0}
+  .school-name{font-size:15px}
+  .countdown-panel .num{font-size:24px}
+  .countdown-panel{min-width:75px;min-height:70px;padding:8px 10px}
+  .icon-btn{width:32px;height:32px;font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">🎓</div>
+    <div>
+      <h1>保研投递工作台</h1>
+      <div class="date" id="todayDate"></div>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <button class="btn btn-primary" onclick="openAddModal()">+ 添加院校</button>
+</div>
+
+<div class="app-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-title">院校分类</div>
+    <div class="sidebar-tabs">
+      <div class="tab active reviewing" data-tab="reviewing" onclick="switchTab('reviewing')">
+        <span class="tab-icon">📋</span>
+        <span class="tab-label">审核中</span>
+        <span class="tab-count" id="tabCountReviewing">0</span>
+      </div>
+      <div class="tab interview" data-tab="interview" onclick="switchTab('interview')">
+        <span class="tab-icon">🎯</span>
+        <span class="tab-label">已获面试</span>
+        <span class="tab-count" id="tabCountInterview">0</span>
+      </div>
+      <div class="tab result" data-tab="result" onclick="switchTab('result')">
+        <span class="tab-icon">🏆</span>
+        <span class="tab-label">面试结果</span>
+        <span class="tab-count" id="tabCountResult">0</span>
+      </div>
+      <div class="tab rejected" data-tab="rejected" onclick="switchTab('rejected')">
+        <span class="tab-icon">❌</span>
+        <span class="tab-label">未获面试</span>
+        <span class="tab-count" id="tabCountRejected">0</span>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="tab" data-tab="all" onclick="switchTab('all')">
+        <span class="tab-icon">📊</span>
+        <span class="tab-label">全部</span>
+        <span class="tab-count" id="tabCountAll">0</span>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <button class="btn btn-primary sidebar-add-btn" style="width:100%" onclick="openAddModal()">+ 添加院校</button>
+  </aside>
+  <div class="content-wrapper">
+    <div class="settings-row" style="padding:0 0 8px;flex-wrap:wrap">
+      <span>🏠 出发城市：</span>
+      <input class="form-input" id="homeCityInput" placeholder="如：武汉" style="max-width:100px" onchange="saveHomeCity()">
+      <button class="btn btn-ghost btn-sm" id="cloudSyncBtn" onclick="openSyncModal()" style="margin-left:auto">☁️ 云同步</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">📤 导出</button>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('importFile').click()">📥 导入</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <div class="sync-bar" style="padding:0">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">已同步</span>
+      </div>
+    </div>
+    <div id="bannerArea"></div>
+    <div class="content-area" id="contentArea">
+      <div class="col-section col-reviewing active" id="sectionReviewing">
+        <div class="col-header">📋 审核中 <span class="count" id="countReviewing">0</span></div>
+        <div id="listReviewing"></div>
+      </div>
+      <div class="col-section col-interview" id="sectionInterview">
+        <div class="col-header">🎯 已获面试 <span class="count" id="countInterview">0</span></div>
+        <div id="listInterview"></div>
+      </div>
+      <div class="col-section col-result" id="sectionResult">
+        <div class="col-header">🏆 面试结果 <span class="count" id="countResult">0</span></div>
+        <div id="listResult"></div>
+      </div>
+      <div class="col-section col-rejected" id="sectionRejected">
+        <div class="col-header">❌ 未获面试 <span class="count" id="countRejected">0</span></div>
+        <div id="listRejected"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modalAdd">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalAddTitle">添加院校</h2>
+      <button class="modal-close" onclick="closeModal('modalAdd')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>院校名称 <span class="req">*</span></label>
+        <input class="form-input" id="inputName" placeholder="如：清华大学">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>学院</label>
+          <input class="form-input" id="inputCollege" placeholder="如：精密仪器系">
+        </div>
+        <div class="form-group">
+          <label>专业/方向</label>
+          <input class="form-input" id="inputMajor" placeholder="如：仪器科学与技术">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>审核截止时间 <span class="req">*</span> <span style="font-size:12px;color:var(--text-muted);font-weight:400">（精确到小时）</span></label>
+        <input class="form-input" id="inputDeadline" type="datetime-local">
+      </div>
+      <div class="form-group">
+        <label>备注</label>
+        <textarea class="form-textarea" id="inputNotes" placeholder="如：夏令营、预推免、导师推荐..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalAdd')">取消</button>
+      <button class="btn btn-primary" onclick="saveSchool()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Review Result Modal -->
+<div class="modal-overlay" id="modalResult">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>录入审核结果</h2>
+      <button class="modal-close" onclick="closeModal('modalResult')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:16px;font-size:14px;color:var(--text-dim)">
+        <strong id="resultSchoolName" style="color:var(--text)"></strong> 的审核截止日期已过，请录入审核结果：
+      </p>
+      <div class="choice-group">
+        <button class="choice-btn yes" onclick="resultChoice('interview')">
+          <span class="emoji">✅</span>
+          获得面试资格
+        </button>
+        <button class="choice-btn no" onclick="resultChoice('rejected')">
+          <span class="emoji">❌</span>
+          未获得面试
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Interview Details Modal -->
+<div class="modal-overlay" id="modalInterview">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>面试信息</h2>
+      <button class="modal-close" onclick="closeModal('modalInterview')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:16px;font-size:14px;color:var(--text-dim)">
+        恭喜获得 <strong id="interviewSchoolName" style="color:var(--text)"></strong> 的面试资格！请填写面试详情：
+      </p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>面试日期 <span class="req">*</span></label>
+          <input class="form-input" id="inputInterviewDate" type="date">
+        </div>
+        <div class="form-group">
+          <label>面试时间</label>
+          <input class="form-input" id="inputInterviewTime" type="time">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>面试地点 <span class="req">*</span></label>
+        <input class="form-input" id="inputInterviewLocation" placeholder="如：北京市海淀区清华大学精密仪器系">
+      </div>
+      <div class="form-group">
+        <label>面试形式</label>
+        <select class="form-select" id="inputInterviewFormat">
+          <option value="线下">线下</option>
+          <option value="线上">线上</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>备注</label>
+        <textarea class="form-textarea" id="inputInterviewNotes" placeholder="如：需要准备PPT、面试官信息..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalInterview')">取消</button>
+      <button class="btn btn-primary" onclick="saveInterview()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Interview Result Modal -->
+<div class="modal-overlay" id="modalInterviewResult">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>录入面试结果</h2>
+      <button class="modal-close" onclick="closeModal('modalInterviewResult')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:16px;font-size:14px;color:var(--text-dim)">
+        <strong id="ivResultSchoolName" style="color:var(--text)"></strong> 的面试已完成，请录入面试结果：
+      </p>
+      <div class="choice-group" style="flex-wrap:wrap">
+        <button class="choice-btn" style="border-color:rgba(63,185,80,.3)" onclick="interviewResultChoice('offer')">
+          <span class="emoji">🎉</span>
+          拿到offer
+        </button>
+        <button class="choice-btn" style="border-color:rgba(210,153,34,.3)" onclick="interviewResultChoice('waitlist')">
+          <span class="emoji">⏳</span>
+          候补
+        </button>
+        <button class="choice-btn" style="border-color:rgba(139,148,158,.3)" onclick="interviewResultChoice('ineffective')">
+          <span class="emoji">⚪</span>
+          无效力
+        </button>
+        <button class="choice-btn" style="border-color:rgba(248,81,73,.3)" onclick="interviewResultChoice('failed')">
+          <span class="emoji">❌</span>
+          没戏
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cloud Sync Modal -->
+<div class="modal-overlay" id="modalSync">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>☁️ 跨设备云同步</h2>
+      <button class="modal-close" onclick="closeModal('modalSync')">&times;</button>
+    </div>
+    <div class="modal-body" id="syncModalBody">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'baoyan_dashboard_v1';
+let state = { homeCity: '', schools: [], deleted: {} };
+let editingId = null;
+let resultSchoolId = null;
+let activeTab = 'reviewing';
+
+// Cross-tab sync via BroadcastChannel
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('baoyan_sync') : null;
+
+function notifySync() {
+  if (bc) bc.postMessage({ type: 'update', ts: Date.now() });
+}
+
+if (bc) {
+  bc.onmessage = (e) => {
+    if (e.data && e.data.type === 'update') {
+      loadState();
+      render();
+      updateSyncStatus('synced');
+    }
+  };
+}
+
+// Cross-tab sync via storage event (fallback)
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_KEY && e.newValue) {
+    loadState();
+    render();
+    updateSyncStatus('synced');
+  }
+});
+
+// Auto refresh on window focus
+window.addEventListener('focus', () => {
+  loadState();
+  render();
+  updateSyncStatus('synced');
+});
+window.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    loadState();
+    render();
+    updateSyncStatus('synced');
+  }
+});
+
+function updateSyncStatus(status) {
+  const dot = document.getElementById('syncDot');
+  const text = document.getElementById('syncText');
+  if (!dot || !text) return;
+  if (status === 'synced') {
+    dot.classList.remove('offline');
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    text.textContent = `已同步 ${h}:${m}:${s}`;
+  } else {
+    dot.classList.add('offline');
+    text.textContent = '离线模式';
+  }
+}
+
+// Toast notification (replaces alert)
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position:fixed;top:80px;left:50%;transform:translateX(-50%);
+    background:var(--surface);border:1px solid var(--red);border-radius:8px;
+    padding:12px 20px;color:var(--red);font-size:14px;font-weight:600;
+    z-index:400;box-shadow:0 4px 12px rgba(0,0,0,.4);
+    animation:toastIn .3s ease;
+  `;
+  toast.textContent = '⚠️ ' + msg;
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.transition = 'opacity .3s';
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+function showToastSuccess(msg) {
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position:fixed;top:80px;left:50%;transform:translateX(-50%);
+    background:var(--surface);border:1px solid var(--green);border-radius:8px;
+    padding:12px 20px;color:var(--green);font-size:14px;font-weight:600;
+    z-index:400;box-shadow:0 4px 12px rgba(0,0,0,.4);
+    animation:toastIn .3s ease;
+  `;
+  toast.textContent = '✅ ' + msg;
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.transition = 'opacity .3s';
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+// ===== Data Export / Import =====
+function exportData() {
+  const data = {
+    version: 2,
+    exportDate: new Date().toISOString(),
+    homeCity: state.homeCity || '',
+    schools: state.schools || []
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const now = new Date();
+  const fname = `保研数据备份_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.json`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToastSuccess('数据已导出');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.schools || !Array.isArray(data.schools)) {
+        showToast('文件格式不正确');
+        return;
+      }
+      const count = data.schools.length;
+      // Merge: keep existing, add imported (dedup by id)
+      const existingIds = new Set(state.schools.map(s => s.id));
+      let added = 0;
+      data.schools.forEach(s => {
+        if (!existingIds.has(s.id)) {
+          // fresh timestamp so the restored record beats any stale
+          // delete-tombstone still lingering on other devices
+          s.updatedAt = Date.now();
+          state.schools.push(s);
+          // importing back a record overrides any old delete tombstone
+          if (state.deleted) delete state.deleted[s.id];
+          added++;
+        }
+      });
+      if (data.homeCity && !state.homeCity) {
+        state.homeCity = data.homeCity;
+        const inp = document.getElementById('homeCityInput');
+        if (inp) inp.value = data.homeCity;
+      }
+      saveState();
+      render();
+      if (added === count) {
+        showToastSuccess(`成功导入 ${added} 所院校`);
+      } else if (added > 0) {
+        showToastSuccess(`导入 ${added} 所（${count - added} 所已存在跳过）`);
+      } else {
+        showToast('所有院校已存在，无需导入');
+      }
+    } catch(err) {
+      showToast('文件解析失败：' + err.message);
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ===== Cloud Sync (kvdb.io) =====
+// Uses kvdb.io as primary cloud storage. Free, anonymous, CORS-enabled.
+const KVDB_BASE = 'https://kvdb.io';
+const SYNC_KEY = 'baoyan_data';
+const SYNC_ROOM_KEY = 'baoyan_sync_room';
+const SYNC_EMAIL = 'test@example.com';
+let syncBucketId = null;
+let lastCloudModified = 0;
+let lastSyncOk = 0;       // timestamp of last successful sync
+let lastSyncError = '';   // error message
+let isSaving = false;
+let pendingSave = false;
+let cloudPollTimer = null;
+
+function logSync(msg) {
+  console.log('[云同步]', msg);
+}
+
+function initCloudSync() {
+  // Check URL hash first (for sharing)
+  const hash = window.location.hash;
+  const match = hash.match(/room=([A-Za-z0-9]+)/);
+  if (match) {
+    syncBucketId = match[1];
+    localStorage.setItem(SYNC_ROOM_KEY, syncBucketId);
+    enableCloudSync();
+    return;
+  }
+  // Check localStorage
+  const savedRoom = localStorage.getItem(SYNC_ROOM_KEY);
+  if (savedRoom) {
+    syncBucketId = savedRoom;
+    enableCloudSync();
+  }
+}
+
+function openSyncModal() {
+  renderSyncModalBody();
+  openModal('modalSync');
+}
+
+function renderSyncModalBody() {
+  const body = document.getElementById('syncModalBody');
+  if (syncBucketId) {
+    // Already connected - show room info + sync status
+    const shareUrl = window.location.origin + window.location.pathname + '#room=' + syncBucketId;
+    const lastSyncText = lastSyncOk ? formatLastSync(lastSyncOk) : '尚未同步';
+    const errBanner = lastSyncError
+      ? `<div style="background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--red)">⚠️ ${escapeHtml(lastSyncError)}</div>`
+      : '';
+    body.innerHTML = `
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="font-size:42px;margin-bottom:6px">☁️</div>
+        <div style="font-size:16px;font-weight:700;color:var(--green)">云同步已开启</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px">最后同步：${lastSyncText}</div>
+      </div>
+      ${errBanner}
+      <div class="form-group">
+        <label>房间码</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="form-input" value="${syncBucketId}" readonly style="font-family:monospace;font-weight:700;letter-spacing:1px">
+          <button class="btn btn-ghost btn-sm" onclick="copyText('${syncBucketId}')">复制</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>分享链接</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="form-input" value="${shareUrl}" readonly style="font-size:12px">
+          <button class="btn btn-ghost btn-sm" onclick="copyText('${shareUrl}')">复制</button>
+        </div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px;color:var(--text-dim);line-height:1.8">
+        <div>✅ 每5秒自动同步云端</div>
+        <div>✅ 多设备数据实时互通</div>
+        <div>⚠️ 房间码=访问凭证，请勿公开分享</div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="loadFromCloud(true)">🔄 立即拉取</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="saveToCloud(true).then(()=>renderSyncModalBody())">⬆️ 立即推送</button>
+          <button class="btn btn-danger" onclick="disableCloudSync()">退出同步</button>
+        </div>
+      </div>
+    `;
+  } else {
+    // Not connected
+    body.innerHTML = `
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="font-size:42px;margin-bottom:6px">☁️</div>
+        <div style="font-size:16px;font-weight:700">开启跨设备云同步</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:4px">电脑、平板、手机数据实时互通</div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:8px">① 创建同步房间</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px">在一台设备上创建，获得房间码</div>
+        <button class="btn btn-primary" style="width:100%" onclick="createSyncRoom()">+ 创建同步房间</button>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:8px">② 在另一台设备加入</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px">输入上面创建的房间码（区分大小写）</div>
+        <div style="display:flex;gap:8px">
+          <input class="form-input" id="joinRoomInput" placeholder="输入22位房间码" style="font-family:monospace">
+          <button class="btn btn-ghost" onclick="joinSyncRoom()">加入</button>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text-muted);line-height:1.6;text-align:center">
+        💡 提示：房间码是访问凭证，请勿在公开场合泄露
+      </div>
+    `;
+  }
+}
+
+function formatLastSync(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return '刚刚';
+  if (diff < 3600000) return Math.floor(diff/60000) + '分钟前';
+  if (diff < 86400000) return Math.floor(diff/3600000) + '小时前';
+  const d = new Date(ts);
+  return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function copyText(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToastSuccess('已复制'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToastSuccess('已复制'); } catch(e) {}
+    document.body.removeChild(ta);
+  }
+}
+
+function createSyncRoom() {
+  if (!event || !event.target) return;
+  const btn = event.target;
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = '创建中...';
+  logSync('正在创建同步房间...');
+  createSyncRoomWithRetry(3).then(bucketId => {
+    logSync('房间创建成功: ' + bucketId);
+    syncBucketId = bucketId;
+    localStorage.setItem(SYNC_ROOM_KEY, bucketId);
+    window.location.hash = `room=${bucketId}`;
+    return saveToCloud(true);
+  })
+  .then(() => {
+    enableCloudSync();
+    lastSyncOk = Date.now();
+    lastSyncError = '';
+    renderSyncModalBody();
+    showToastSuccess('同步房间已创建！');
+  })
+  .catch(err => {
+    logSync('创建失败: ' + err.message);
+    lastSyncError = err.message;
+    showToast('创建失败：' + err.message);
+    btn.disabled = false;
+    btn.textContent = origText;
+  });
+}
+
+function createSyncRoomWithRetry(retries) {
+  return new Promise((resolve, reject) => {
+    const tryOnce = (n) => {
+      fetch(KVDB_BASE + '/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'email=' + encodeURIComponent(SYNC_EMAIL)
+      })
+      .then(res => res.text().then(text => ({ status: res.status, text })))
+      .then(({ status, text }) => {
+        const bucketId = text.trim();
+        if (status === 201 && bucketId.length >= 10 && bucketId.length <= 30 && !bucketId.includes(' ')) {
+          resolve(bucketId);
+        } else {
+          throw new Error('Got: ' + (text || 'empty').substring(0,80));
+        }
+      })
+      .catch(err => {
+        logSync('  重试 ' + (retries - n + 1) + ': ' + err.message);
+        if (n > 1) {
+          setTimeout(() => tryOnce(n - 1), 1000);
+        } else {
+          reject(new Error('服务繁忙，请稍后再试'));
+        }
+      });
+    };
+    tryOnce(retries);
+  });
+}
+
+function joinSyncRoom() {
+  if (!event || !event.target) return;
+  const input = document.getElementById('joinRoomInput');
+  if (!input) return;
+  const roomCode = input.value.trim();
+  if (!roomCode) { showToast('请输入房间码'); return; }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '加入中...';
+  logSync('正在加入房间: ' + roomCode);
+
+  fetch(`${KVDB_BASE}/${roomCode}/${SYNC_KEY}`)
+    .then(res => {
+      if (res.status === 404) {
+        logSync('房间无数据（404）');
+        return null;
+      }
+      if (!res.ok) throw new Error('Network error: ' + res.status);
+      return res.json();
+    })
+    .then(data => {
+      logSync('加入成功，数据: ' + (data ? '有' : '无'));
+      syncBucketId = roomCode;
+      localStorage.setItem(SYNC_ROOM_KEY, roomCode);
+      window.location.hash = `room=${roomCode}`;
+      // If cloud has data, merge it in
+      if (data && data.schools && data.schools.length > 0) {
+        applyCloudData(data);
+        if (data.homeCity) state.homeCity = data.homeCity;
+        lastCloudModified = data.lastModified || 0;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveToCloud(true);
+        render();
+        showToastSuccess(`已同步 ${data.schools.length} 所院校`);
+      } else {
+        // No data in cloud yet - keep local data
+        saveToCloud(true);
+      }
+      lastSyncOk = Date.now();
+      lastSyncError = '';
+      enableCloudSync();
+      renderSyncModalBody();
+      showToastSuccess('已加入同步房间！');
+    })
+    .catch(err => {
+      logSync('加入失败: ' + err.message);
+      lastSyncError = err.message;
+      showToast('加入失败：' + err.message);
+      btn.disabled = false;
+      btn.textContent = '加入';
+    });
+}
+
+// True two-way merge by updatedAt: newer version always wins.
+// Prevents polling from reverting a just-made local change that
+// hasn't finished uploading yet (e.g. 录入结果 being undone).
+function mergeSchools(cloudSchools, localSchools, tombstones) {
+  const map = new Map();
+  (cloudSchools || []).forEach(s => map.set(s.id, s));
+  (localSchools || []).forEach(local => {
+    const cloud = map.get(local.id);
+    if (!cloud) {
+      map.set(local.id, local);   // local-only entry
+      return;
+    }
+    const lu = local.updatedAt || 0;
+    const cu = cloud.updatedAt || 0;
+    if (lu > cu) map.set(local.id, local);  // local newer -> keep local
+    // else keep cloud version
+  });
+  // apply tombstones: deleted-after-last-edit records stay deleted
+  return [...map.values()].filter(s => {
+    const t = tombstones[s.id] || 0;
+    return !(t >= (s.updatedAt || 0));
+  });
+}
+
+// Merge cloud payload into local state (schools + delete tombstones).
+function applyCloudData(data) {
+  // union tombstones, keep the latest timestamp per id
+  const del = Object.assign({}, data.deleted || {});
+  Object.keys(state.deleted || {}).forEach(id => {
+    del[id] = Math.max(del[id] || 0, state.deleted[id] || 0);
+  });
+  state.deleted = del;
+  state.schools = mergeSchools(data.schools || [], state.schools, del);
+}
+
+function saveToCloud(force) {
+  if (!syncBucketId) return Promise.resolve();
+  if (isSaving) {
+    pendingSave = true;
+    return Promise.resolve();
+  }
+  isSaving = true;
+  const data = { ...state, lastModified: Date.now() };
+  logSync('上传数据...');
+  return fetch(`${KVDB_BASE}/${syncBucketId}/${SYNC_KEY}`, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data)
+  })
+  .then(res => {
+    if (res.ok) {
+      lastCloudModified = data.lastModified;
+      lastSyncOk = Date.now();
+      lastSyncError = '';
+      logSync('上传成功');
+      updateSyncStatus('synced');
+    } else {
+      throw new Error('HTTP ' + res.status);
+    }
+  })
+  .catch(err => {
+    logSync('上传失败: ' + err.message);
+    lastSyncError = err.message;
+    updateSyncStatus('offline');
+  })
+  .finally(() => {
+    isSaving = false;
+    if (pendingSave) {
+      pendingSave = false;
+      saveToCloud(true);
+    }
+  });
+}
+
+function loadFromCloud(showFeedback) {
+  if (!syncBucketId) return Promise.resolve();
+  if (showFeedback) showToastSync('拉取中...');
+  logSync('拉取云端数据...');
+  return fetch(`${KVDB_BASE}/${syncBucketId}/${SYNC_KEY}`)
+    .then(res => {
+      if (res.status === 404) {
+        logSync('云端无数据');
+        if (showFeedback) showToast('云端暂无数据');
+        return null;
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(data => {
+      if (!data) return;
+      logSync('拉取成功: ' + (data.schools ? data.schools.length : 0) + ' 所院校');
+      // Always merge data from cloud (not just when newer, to handle re-joins)
+      const cloudSchools = data.schools || [];
+      applyCloudData(data);
+      if (data.homeCity) state.homeCity = data.homeCity;
+      lastCloudModified = data.lastModified || Date.now();
+      lastSyncOk = Date.now();
+      lastSyncError = '';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveToCloud(true);
+      render();
+      updateSyncStatus('synced');
+      if (showFeedback) showToastSuccess(`已同步 ${cloudSchools.length} 所院校`);
+      renderSyncModalBody();
+    })
+    .catch(err => {
+      logSync('拉取失败: ' + err.message);
+      lastSyncError = err.message;
+      updateSyncStatus('offline');
+      if (showFeedback) showToast('拉取失败：' + err.message);
+    });
+}
+
+function showToastSync(msg) {
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position:fixed;top:80px;left:50%;transform:translateX(-50%);
+    background:var(--surface);border:1px solid var(--primary);border-radius:8px;
+    padding:10px 20px;color:var(--primary);font-size:13px;font-weight:600;
+    z-index:400;box-shadow:0 4px 12px rgba(0,0,0,.4);
+  `;
+  toast.textContent = '☁️ ' + msg;
+  document.body.appendChild(toast);
+  setTimeout(() => { toast.style.transition='opacity .3s'; toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 1500);
+}
+
+function enableCloudSync() {
+  if (cloudPollTimer) clearInterval(cloudPollTimer);
+  cloudPollTimer = setInterval(loadFromCloud, 5000);
+  updateSyncStatus('synced');
+  loadFromCloud();
+}
+
+function disableCloudSync() {
+  if (cloudPollTimer) {
+    clearInterval(cloudPollTimer);
+    cloudPollTimer = null;
+  }
+  syncBucketId = null;
+  localStorage.removeItem(SYNC_ROOM_KEY);
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  renderSyncModalBody();
+  showToastSuccess('已退出云同步');
+}
+
+// ===== Date Utils =====
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function parseDate(s) {
+  if (!s) return new Date();
+  if (s.includes('T')) {
+    const [datePart, timePart] = s.split('T');
+    const [y, m, d] = datePart.split('-').map(Number);
+    const [h, min] = (timePart || '0:0').split(':').map(Number);
+    return new Date(y, m-1, d, h || 0, min || 0);
+  }
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+function daysBetween(fromStr, toStr) {
+  const from = parseDate(fromStr);
+  const to = parseDate(toStr);
+  return Math.round((to - from) / 86400000);
+}
+
+// ===== Interview result =====
+const IV_RESULT_META = {
+  offer:       { emoji: '🎉', text: '拿到offer', cls: 'normal',   btn: 'btn-green'  },
+  waitlist:    { emoji: '⏳', text: '候补',      cls: 'warning',  btn: 'btn-amber'  },
+  ineffective: { emoji: '⚪', text: '无效力',    cls: 'passed',   btn: 'btn-ghost'  },
+  failed:      { emoji: '❌', text: '没戏',      cls: 'overdue',  btn: 'btn-danger' }
+};
+
+// Interview finished (date+time in the past)
+function interviewOver(s) {
+  if (!s.interviewDate) return false;
+  const dt = s.interviewDate.includes('T')
+    ? s.interviewDate
+    : s.interviewDate + 'T' + (s.interviewTime || '23:59');
+  return parseDate(dt) < new Date();
+}
+
+function daysFromToday(dateStr) {
+  return daysBetween(todayStr(), dateStr);
+}
+// Precise remaining time: returns {days, hours, isOverdue, totalMs}
+function preciseRemaining(dateStr) {
+  const target = parseDate(dateStr);
+  const now = new Date();
+  const diff = target - now;
+  const absDiff = Math.abs(diff);
+  const days = Math.floor(absDiff / 86400000);
+  const hours = Math.floor((absDiff % 86400000) / 3600000);
+  return { diff, days, hours, isOverdue: diff < 0, totalMs: absDiff };
+}
+// Smart overdue check: uses precise time when available, falls back to day comparison
+function isReviewOverdue(dateStr) {
+  if (!dateStr) return false;
+  if (dateStr.includes('T')) {
+    return preciseRemaining(dateStr).isOverdue;
+  }
+  return daysFromToday(dateStr) < 0;
+}
+// Smart "due today" check: uses precise time when available
+function isDueToday(dateStr) {
+  if (!dateStr) return false;
+  if (dateStr.includes('T')) {
+    const pr = preciseRemaining(dateStr);
+    return !pr.isOverdue && pr.days === 0;
+  }
+  return daysFromToday(dateStr) === 0;
+}
+function formatDateCN(dateStr) {
+  if (!dateStr) return '';
+  const d = parseDate(dateStr);
+  let str = `${d.getMonth()+1}月${d.getDate()}日`;
+  if (dateStr.includes('T')) {
+    str += ` ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+  return str;
+}
+function addDays(dateStr, n) {
+  const d = parseDate(dateStr);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function weekdayStr(dateStr) {
+  const d = parseDate(dateStr);
+  return ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+}
+
+// ===== State =====
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) { console.error(e); }
+  if (!state.schools) state.schools = [];
+  if (!state.homeCity) state.homeCity = '';
+  if (!state.deleted) state.deleted = {};
+  // prune tombstones older than 30 days
+  const cutoff = Date.now() - 30 * 86400000;
+  Object.keys(state.deleted).forEach(id => {
+    if (state.deleted[id] < cutoff) delete state.deleted[id];
+  });
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  notifySync();
+  saveToCloud();
+  updateSyncStatus('synced');
+}
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2,5);
+}
+
+// ===== Urgency =====
+function getUrgency(days) {
+  if (days < 0) return 'passed';
+  if (days === 0) return 'today';
+  if (days <= 3) return 'urgent';
+  if (days <= 7) return 'warning';
+  return 'normal';
+}
+function urgencyClass(days) {
+  const u = getUrgency(days);
+  if (u === 'passed') return 'passed';
+  if (u === 'today') return 'urgent';
+  if (u === 'urgent') return 'urgent';
+  if (u === 'warning') return 'warning';
+  return 'normal';
+}
+function countdownBadge(days, label, dateStr) {
+  const u = getUrgency(days);
+  let cls = u === 'today' ? 'today' : urgencyClass(days);
+  let text;
+  if (dateStr && dateStr.includes('T')) {
+    const pr = preciseRemaining(dateStr);
+    if (pr.isOverdue) {
+      if (pr.days > 0) text = `已过期${pr.days}天${pr.hours}小时`;
+      else text = `已过期${pr.hours}小时`;
+    } else if (pr.days === 0) {
+      text = `还剩 ${pr.hours} 小时`;
+      cls = 'urgent';
+    } else if (pr.days === 1) {
+      text = `还剩 1 天 ${pr.hours} 小时`;
+    } else {
+      text = `还剩 ${pr.days} 天`;
+    }
+  } else {
+    if (days < 0) text = `已过期${Math.abs(days)}天`;
+    else if (days === 0) text = `就在今天`;
+    else text = `还剩 ${days} 天`;
+  }
+  return `<span class="countdown ${cls}">⏳ ${text}</span>`;
+}
+
+// ===== Ticket Recommendation =====
+function getTicketRec(school) {
+  if (!school.interviewDate) return null;
+  const interviewDate = school.interviewDate;
+  const interviewTime = school.interviewTime || '09:00';
+  const hour = parseInt(interviewTime.split(':')[0]);
+
+  // Suggest departure: day before interview (or same day if afternoon)
+  let departDate;
+  let departNote;
+  if (hour >= 13) {
+    departDate = interviewDate; // afternoon interview, can depart same day
+    departNote = '面试在下午，可当天出发';
+  } else {
+    departDate = addDays(interviewDate, -1); // arrive day before
+    departNote = '建议提前一天到达，充分休息';
+  }
+
+  // Return date: day after interview (or same day if morning)
+  let returnDate;
+  if (hour <= 12) {
+    returnDate = interviewDate; // morning interview, can return same day
+  } else {
+    returnDate = addDays(interviewDate, 1);
+  }
+
+  // Ticket sale date: 15 days before departure (China railway rule)
+  const saleDate = addDays(departDate, -15);
+  const daysToSale = daysFromToday(saleDate);
+  const daysToInterview = daysFromToday(interviewDate);
+
+  let urgency, saleText;
+  if (daysToSale < 0) {
+    urgency = 'urgent';
+    saleText = `🚨 票已开售（${formatDateCN(saleDate)}放票），请立即购买！`;
+  } else if (daysToSale === 0) {
+    urgency = 'urgent';
+    saleText = `🚨 今天${saleDate}开始放票！请尽快抢票！`;
+  } else if (daysToSale <= 3) {
+    urgency = 'urgent';
+    saleText = `⚠️ ${formatDateCN(saleDate)}（${weekdayStr(saleDate)}）放票，仅剩${daysToSale}天，请设好闹钟！`;
+  } else if (daysToSale <= 7) {
+    urgency = 'normal';
+    saleText = `📅 ${formatDateCN(saleDate)}（${weekdayStr(saleDate)}）放票，还有${daysToSale}天`;
+  } else {
+    urgency = 'normal';
+    saleText = `📅 ${formatDateCN(saleDate)}（${weekdayStr(saleDate)}）放票，还有${daysToSale}天`;
+  }
+
+  const homeCity = state.homeCity || '出发城市';
+  const destCity = extractCity(school.interviewLocation);
+
+  return {
+    departDate, returnDate, saleDate, departNote,
+    urgency, saleText, daysToInterview, homeCity, destCity
+  };
+}
+function extractCity(location) {
+  if (!location) return '面试城市';
+  const m = location.match(/(北京|上海|广州|深圳|杭州|南京|武汉|成都|西安|天津|重庆|苏州|长沙|厦门|合肥|哈尔滨|大连|青岛|济南|郑州|昆明|太仓|长春|沈阳|兰州|南昌|福州|石家庄|太原|贵阳|南宁|海口|银川|西宁|拉萨|乌鲁木齐|呼和浩特|香港|澳门)/);
+  return m ? m[1] : '面试城市';
+}
+
+// ===== Render =====
+function render() {
+  renderHeader();
+  renderBanner();
+  renderColumn('reviewing');
+  renderColumn('interview');
+  renderColumn('result');
+  renderColumn('rejected');
+  document.getElementById('homeCityInput').value = state.homeCity;
+}
+
+function renderHeader() {
+  const today = new Date();
+  const week = ['日','一','二','三','四','五','六'][today.getDay()];
+  document.getElementById('todayDate').textContent =
+    `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日 · 星期${week}`;
+
+  const r = state.schools.filter(s => s.status === 'reviewing').length;
+  const i = state.schools.filter(s => s.status === 'interview').length;
+  const j = state.schools.filter(s => s.status === 'rejected').length;
+  const res = state.schools.filter(s => s.status === 'interview' && interviewOver(s)).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat reviewing"><div class="num">${r}</div><div class="lbl">审核中</div></div>
+    <div class="stat interview"><div class="num">${i}</div><div class="lbl">已获面试</div></div>
+    <div class="stat rejected"><div class="num">${j}</div><div class="lbl">未获面试</div></div>
+  `;
+  document.getElementById('countReviewing') && (document.getElementById('countReviewing').textContent = r);
+  document.getElementById('countInterview') && (document.getElementById('countInterview').textContent = i);
+  document.getElementById('countRejected') && (document.getElementById('countRejected').textContent = j);
+  document.getElementById('tabCountReviewing') && (document.getElementById('tabCountReviewing').textContent = r);
+  document.getElementById('tabCountInterview') && (document.getElementById('tabCountInterview').textContent = i);
+  document.getElementById('tabCountRejected') && (document.getElementById('tabCountRejected').textContent = j);
+  document.getElementById('tabCountResult') && (document.getElementById('tabCountResult').textContent = res);
+  document.getElementById('countResult') && (document.getElementById('countResult').textContent = res);
+  document.getElementById('tabCountAll') && (document.getElementById('tabCountAll').textContent = r + i + j);
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  renderBanner();
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const tabEl = document.querySelector(`.tab[data-tab="${tab}"]`);
+  if (tabEl) tabEl.classList.add('active');
+  const contentArea = document.getElementById('contentArea');
+  document.querySelectorAll('.col-section').forEach(s => s.classList.remove('active'));
+  if (tab === 'all') {
+    contentArea.classList.add('all-mode');
+    document.querySelectorAll('.col-section').forEach(s => s.classList.add('active'));
+  } else {
+    contentArea.classList.remove('all-mode');
+    const map = { reviewing: 'sectionReviewing', interview: 'sectionInterview', result: 'sectionResult', rejected: 'sectionRejected' };
+    const el = document.getElementById(map[tab]);
+    if (el) el.classList.add('active');
+  }
+}
+
+function renderBanner() {
+  // Reminders only relevant on reviewing / all tabs
+  if (activeTab !== 'reviewing' && activeTab !== 'all') {
+    document.getElementById('bannerArea').innerHTML = '';
+    return;
+  }
+  const overdue = state.schools.filter(s => {
+    if (s.status !== 'reviewing') return false;
+    return isReviewOverdue(s.reviewDeadline);
+  });
+  const todayDue = state.schools.filter(s => {
+    if (s.status !== 'reviewing') return false;
+    return isDueToday(s.reviewDeadline);
+  });
+
+  // Human-readable remaining time until deadline
+  const remainingText = (dateStr) => {
+    if (dateStr && dateStr.includes('T')) {
+      const pr = preciseRemaining(dateStr);
+      if (pr.days > 0) return `还剩${pr.days}天${pr.hours}小时`;
+      if (pr.hours > 0) {
+        const mins = Math.floor((pr.totalMs % 3600000) / 60000);
+        return `还剩${pr.hours}小时${mins}分`;
+      }
+      return `还剩${Math.max(1, Math.floor(pr.totalMs / 60000))}分钟`;
+    }
+    return '今天内截止';
+  };
+
+  let html = '';
+  if (overdue.length > 0) {
+    const names = overdue.map(s => s.name).join('、');
+    html += `<div class="banner">
+      <span class="banner-icon">⚠️</span>
+      <span><strong class="schools">${names}</strong> 的审核已过期，请尽快录入审核结果</span>
+      <button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="promptOverdueResults()">立即录入</button>
+    </div>`;
+  }
+  if (todayDue.length > 0) {
+    const parts = todayDue.map(s => `<strong style="color:var(--amber)">${s.name}</strong> ${remainingText(s.reviewDeadline)}`);
+    html += `<div class="banner" style="background:var(--amber-bg);border-color:rgba(210,153,34,.3)">
+      <span class="banner-icon">📌</span>
+      <span>距审核截止：${parts.join('；')}</span>
+    </div>`;
+  }
+  document.getElementById('bannerArea').innerHTML = html;
+}
+
+function renderColumn(status) {
+  let list;
+  if (status === 'result') {
+    // Cards whose interview has taken place
+    list = state.schools.filter(s => s.status === 'interview' && interviewOver(s))
+      .sort((a, b) => {
+        // Un-recorded results first, then latest interview first
+        if (!a.interviewResult && b.interviewResult) return -1;
+        if (a.interviewResult && !b.interviewResult) return 1;
+        return parseDate(b.interviewDate) - parseDate(a.interviewDate);
+      });
+  } else {
+    list = state.schools.filter(s => s.status === status)
+      .sort((a, b) => {
+        // Sort by next important date
+        const da = status === 'reviewing' ? a.reviewDeadline : (a.interviewDate || a.reviewDeadline);
+        const db = status === 'reviewing' ? b.reviewDeadline : (b.interviewDate || b.reviewDeadline);
+        return parseDate(da) - parseDate(db);
+      });
+  }
+
+  const containerId = status === 'reviewing' ? 'listReviewing' :
+                      status === 'interview' ? 'listInterview' :
+                      status === 'result' ? 'listResult' : 'listRejected';
+
+  if (list.length === 0) {
+    const msg = status === 'reviewing' ? '暂无审核中的院校' :
+                status === 'interview' ? '暂无面试安排' :
+                status === 'result' ? '暂无已完成的面试' : '暂无未通过的院校';
+    document.getElementById(containerId).innerHTML = `<div class="empty">${msg}</div>`;
+    return;
+  }
+
+  document.getElementById(containerId).innerHTML = list.map(s => createCard(s, status)).join('');
+}
+
+function createCard(s, status) {
+  // Determine urgency
+  let uClass;
+  if (status === 'reviewing') {
+    if (isReviewOverdue(s.reviewDeadline)) {
+      uClass = 'passed';
+    } else if (s.reviewDeadline && s.reviewDeadline.includes('T')) {
+      const pr = preciseRemaining(s.reviewDeadline);
+      uClass = pr.days === 0 ? 'urgent' : urgencyClass(pr.days);
+    } else {
+      uClass = urgencyClass(daysFromToday(s.reviewDeadline));
+    }
+  } else if (status === 'interview') {
+    uClass = s.interviewDate ? urgencyClass(daysFromToday(s.interviewDate)) : 'normal';
+  } else if (status === 'result') {
+    const rm = s.interviewResult ? IV_RESULT_META[s.interviewResult] : null;
+    uClass = rm ? rm.cls : 'passed';
+  } else {
+    uClass = 'passed';
+  }
+
+  // Status band info
+  const statusInfo = {
+    reviewing: { icon: '📝', text: s.name },
+    interview: { icon: '🎯', text: '已获面试' },
+    result:    { icon: '🏆', text: '面试结果' },
+    rejected:  { icon: '❌', text: '未通过' }
+  }[status];
+
+  // Compute countdown display
+  let cdLabel = '';
+  let cdNum = '';
+  let cdUnit = '';
+  let cdSub = '';
+  let cdPanelClass = uClass;
+  let info = '';
+  let bottom = '';
+  let ticket = '';
+
+  if (status === 'reviewing') {
+    cdLabel = '距审核截止';
+    if (isReviewOverdue(s.reviewDeadline)) {
+      cdPanelClass = 'overdue';
+      const pr = preciseRemaining(s.reviewDeadline);
+      if (pr.days > 0) {
+        cdNum = pr.days + '天' + (pr.hours ? pr.hours + '时' : '');
+      } else {
+        cdNum = pr.hours + '时';
+      }
+      cdUnit = '已过期';
+      cdSub = '请录入结果';
+    } else if (s.reviewDeadline && s.reviewDeadline.includes('T')) {
+      const pr = preciseRemaining(s.reviewDeadline);
+      if (pr.days === 0) {
+        cdNum = pr.hours;
+        cdUnit = '小时后';
+        cdSub = '今天截止';
+        cdPanelClass = 'urgent';
+      } else if (pr.days === 1) {
+        cdNum = '1';
+        cdUnit = '天' + (pr.hours ? pr.hours + '时' : '');
+      } else {
+        cdNum = pr.days;
+        cdUnit = '天后';
+      }
+    } else {
+      const days = daysFromToday(s.reviewDeadline);
+      if (days === 0) { cdNum = '今天'; cdUnit = '截止'; cdPanelClass = 'urgent'; }
+      else if (days === 1) { cdNum = '1'; cdUnit = '天后'; }
+      else { cdNum = days; cdUnit = '天后'; }
+    }
+
+    info = `
+      <div class="card-info-row"><span class="label">截止</span><span class="val">${formatDateCN(s.reviewDeadline)} ${weekdayStr(s.reviewDeadline)}${s.reviewDeadline.includes('T') ? ' ' + s.reviewDeadline.split('T')[1].substring(0,5) : ''}</span></div>
+    `;
+    if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${s.college}</span></div>`;
+    if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${s.major}</span></div>`;
+    if (s.notes) info += `<div class="card-info-row"><span class="label">备注</span><span class="val">${s.notes}</span></div>`;
+
+    if (isReviewOverdue(s.reviewDeadline)) {
+      bottom = `<button class="btn btn-danger btn-sm" onclick="openResultModal('${s.id}')">⚠️ 录入结果</button>`;
+    } else {
+      bottom = `<button class="btn btn-amber btn-sm" onclick="openResultModal('${s.id}')">📝 录入结果</button>`;
+    }
+  } else if (status === 'interview') {
+    cdLabel = '距面试';
+    if (s.interviewDate) {
+      if (s.interviewDate.includes('T')) {
+        const pr = preciseRemaining(s.interviewDate);
+        if (pr.isOverdue) {
+          cdPanelClass = 'overdue';
+          cdNum = pr.days > 0 ? pr.days : pr.hours;
+          cdUnit = pr.days > 0 ? '天前' : '小时前';
+        } else if (pr.days === 0) {
+          cdNum = pr.hours; cdUnit = '小时后'; cdPanelClass = 'urgent';
+        } else if (pr.days === 1) {
+          cdNum = '1'; cdUnit = '天' + (pr.hours ? pr.hours + '时' : '');
+        } else {
+          cdNum = pr.days; cdUnit = '天后';
+        }
+      } else {
+        const days = daysFromToday(s.interviewDate);
+        if (days < 0) { cdNum = Math.abs(days); cdUnit = '天前'; cdPanelClass = 'overdue'; }
+        else if (days === 0) { cdNum = '今天'; cdUnit = '面试'; cdPanelClass = 'urgent'; }
+        else if (days === 1) { cdNum = '1'; cdUnit = '天后'; }
+        else { cdNum = days; cdUnit = '天后'; }
+      }
+
+      info = `
+        <div class="card-info-row"><span class="label">日期</span><span class="val">${formatDateCN(s.interviewDate)} ${weekdayStr(s.interviewDate)}${s.interviewTime ? ' ' + s.interviewTime : ''}</span></div>
+      `;
+      if (s.interviewLocation) info += `<div class="card-info-row"><span class="label">地点</span><span class="val">${s.interviewLocation}</span></div>`;
+      if (s.interviewFormat) info += `<div class="card-info-row"><span class="label">形式</span><span class="val">${s.interviewFormat}</span></div>`;
+      if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${s.college}</span></div>`;
+      if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${s.major}</span></div>`;
+
+      const rec = getTicketRec(s);
+      if (rec && s.interviewFormat !== '线上') {
+        const ticketCls = rec.urgency === 'urgent' ? 'ticket-urgent' : '';
+        ticket = `<div class="ticket-box ${ticketCls}">
+          <div class="ticket-title">🎫 购票建议</div>
+          <div class="ticket-detail">
+            ${rec.saleText}<br>
+            🚆 出发：<strong>${formatDateCN(rec.departDate)}</strong>（${rec.departNote}）<br>
+            🏠 ${rec.homeCity} → ${rec.destCity}<br>
+            ↩️ 返程：${formatDateCN(rec.returnDate)}
+          </div>
+          <div class="ticket-action"><a href="https://www.12306.cn/index/" target="_blank">前往12306购票 →</a></div>
+        </div>`;
+      } else if (s.interviewFormat === '线上') {
+        ticket = `<div class="ticket-box" style="background:rgba(63,185,80,.06);border-color:rgba(63,185,80,.15)">
+          <div class="ticket-title" style="color:var(--green)">💻 线上面试</div>
+          <div class="ticket-detail">线上面试，无需购票出行。请提前测试设备和网络环境。</div>
+        </div>`;
+      }
+
+      // Interview finished -> allow recording the result
+      if (interviewOver(s)) {
+        bottom = s.interviewResult
+          ? `<button class="btn btn-ghost btn-sm" onclick="openInterviewResultModal('${s.id}')">${IV_RESULT_META[s.interviewResult].emoji} 结果：${IV_RESULT_META[s.interviewResult].text} · 修改</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="openInterviewResultModal('${s.id}')">🏆 录入面试结果</button>`;
+      }
+    } else {
+      cdNum = '待填';
+      cdUnit = '面试信息';
+      cdPanelClass = 'passed';
+      bottom = `<button class="btn btn-green btn-sm" onclick="openInterviewModal('${s.id}')">📝 填写面试信息</button>`;
+    }
+  } else if (status === 'rejected') {
+    cdLabel = '结果';
+    cdNum = '未';
+    cdUnit = '通过';
+    cdSub = formatDateCN(s.reviewDeadline);
+    cdPanelClass = 'passed';
+    info = `<div class="card-info-row"><span class="label">截止</span><span class="val">${formatDateCN(s.reviewDeadline)}</span></div>`;
+    if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${s.college}</span></div>`;
+    if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${s.major}</span></div>`;
+  } else if (status === 'result') {
+    cdLabel = '面试结果';
+    const rm = s.interviewResult ? IV_RESULT_META[s.interviewResult] : null;
+    const daysAgo = Math.abs(daysFromToday(s.interviewDate));
+    if (rm) {
+      cdNum = rm.emoji;
+      cdUnit = rm.text;
+      cdPanelClass = rm.cls;
+      cdSub = daysAgo === 0 ? '今天面试' : daysAgo + '天前面试';
+    } else {
+      cdNum = '?';
+      cdUnit = '待录入';
+      cdSub = '面试已完成';
+      cdPanelClass = 'passed';
+    }
+    info = `
+      <div class="card-info-row"><span class="label">面试</span><span class="val">${formatDateCN(s.interviewDate)}${s.interviewTime ? ' ' + s.interviewTime : ''}</span></div>
+    `;
+    if (s.interviewLocation) info += `<div class="card-info-row"><span class="label">地点</span><span class="val">${s.interviewLocation}</span></div>`;
+    if (s.interviewFormat) info += `<div class="card-info-row"><span class="label">形式</span><span class="val">${s.interviewFormat}</span></div>`;
+    if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${s.college}</span></div>`;
+    if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${s.major}</span></div>`;
+    if (s.interviewNotes) info += `<div class="card-info-row"><span class="label">备注</span><span class="val">${s.interviewNotes}</span></div>`;
+    bottom = s.interviewResult
+      ? `<button class="btn btn-ghost btn-sm" onclick="openInterviewResultModal('${s.id}')">✏️ 修改结果</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="openInterviewResultModal('${s.id}')">🏆 录入面试结果</button>`;
+  }
+
+  const editBtn = `<button class="icon-btn" title="编辑" onclick="openEditModal('${s.id}')">✏️</button>`;
+  const deleteBtn = `<button class="icon-btn danger" title="删除" onclick="deleteSchool('${s.id}')">🗑️</button>`;
+
+  // Small status pill only for non-reviewing cards (reviewing band color already tells status)
+  let pillText = statusInfo.text;
+  if (status === 'interview' && s.interviewResult) {
+    const rm = IV_RESULT_META[s.interviewResult];
+    pillText = rm.emoji + ' ' + rm.text;
+  }
+  if (status === 'result') {
+    const rm = s.interviewResult ? IV_RESULT_META[s.interviewResult] : null;
+    pillText = rm ? (rm.emoji + ' ' + rm.text) : '待录入';
+  }
+  const statusPill = status !== 'reviewing'
+    ? `<span class="status-pill">${pillText}</span>` : '';
+
+  return `<div class="card-new card-${status}">
+    <div class="card-actions">${editBtn}${deleteBtn}</div>
+    <div class="card-status-band ${status}">
+      <span class="status-icon">${statusInfo.icon}</span>
+      <span class="status-text">${s.name}</span>
+      ${statusPill}
+    </div>
+    <div class="card-main">
+      <div class="card-left">
+        <div class="card-info">${info}</div>
+      </div>
+      <div class="countdown-panel ${cdPanelClass}">
+        <div class="label">${cdLabel}</div>
+        <div class="num">${cdNum}</div>
+        <div class="unit">${cdUnit}</div>
+        ${cdSub ? `<div class="sub">${cdSub}</div>` : ''}
+      </div>
+    </div>
+    ${bottom ? `<div class="card-bottom">${bottom}</div>` : ''}
+    ${ticket}
+  </div>`;
+}
+
+// ===== Modals =====
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalAddTitle').textContent = '添加院校';
+  document.getElementById('inputName').value = '';
+  document.getElementById('inputCollege').value = '';
+  document.getElementById('inputMajor').value = '';
+  document.getElementById('inputDeadline').value = '';
+  document.getElementById('inputNotes').value = '';
+  openModal('modalAdd');
+}
+
+function openEditModal(id) {
+  const s = state.schools.find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('modalAddTitle').textContent = '编辑院校';
+  document.getElementById('inputName').value = s.name || '';
+  document.getElementById('inputCollege').value = s.college || '';
+  document.getElementById('inputMajor').value = s.major || '';
+  document.getElementById('inputDeadline').value = s.reviewDeadline || '';
+  document.getElementById('inputNotes').value = s.notes || '';
+  openModal('modalAdd');
+}
+
+function saveSchool() {
+  const name = document.getElementById('inputName').value.trim();
+  const deadline = document.getElementById('inputDeadline').value;
+  if (!name) { showToast('请填写院校名称'); return; }
+  if (!deadline) { showToast('请选择审核截止日期'); return; }
+
+  const major = document.getElementById('inputMajor').value.trim();
+  const college = document.getElementById('inputCollege').value.trim();
+  const notes = document.getElementById('inputNotes').value.trim();
+
+  if (editingId) {
+    const s = state.schools.find(x => x.id === editingId);
+    if (s) {
+      s.name = name; s.college = college; s.major = major; s.reviewDeadline = deadline; s.notes = notes;
+      s.updatedAt = Date.now();
+    }
+  } else {
+    state.schools.push({
+      id: genId(), name, college, major, reviewDeadline: deadline,
+      status: 'reviewing', interviewDate: null, interviewTime: null,
+      interviewLocation: null, interviewFormat: null, interviewNotes: null,
+      notes, createdAt: Date.now(), updatedAt: Date.now()
+    });
+  }
+  saveState();
+  closeModal('modalAdd');
+  render();
+}
+
+function openResultModal(id) {
+  resultSchoolId = id;
+  const s = state.schools.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('resultSchoolName').textContent = s.name;
+  openModal('modalResult');
+}
+
+function promptOverdueResults() {
+  const overdue = state.schools.filter(s => s.status === 'reviewing' && isReviewOverdue(s.reviewDeadline));
+  if (overdue.length === 0) return;
+  openResultModal(overdue[0].id);
+}
+
+function resultChoice(choice) {
+  closeModal('modalResult');
+  if (choice === 'interview') {
+    openInterviewModal(resultSchoolId);
+  } else {
+    const s = state.schools.find(x => x.id === resultSchoolId);
+    if (s) {
+      s.status = 'rejected';
+      s.updatedAt = Date.now();
+      saveState();
+      render();
+    }
+  }
+}
+
+// ===== Interview result modal =====
+let ivResultSchoolId = null;
+function openInterviewResultModal(id) {
+  ivResultSchoolId = id;
+  const s = state.schools.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('ivResultSchoolName').textContent = s.name;
+  openModal('modalInterviewResult');
+}
+
+function interviewResultChoice(choice) {
+  closeModal('modalInterviewResult');
+  const s = state.schools.find(x => x.id === ivResultSchoolId);
+  if (!s) return;
+  s.interviewResult = choice;
+  s.interviewResultAt = Date.now();
+  s.updatedAt = Date.now();
+  saveState();
+  render();
+  const rm = IV_RESULT_META[choice];
+  showToastSuccess(`已记录：${s.name} ${rm.text}`);
+}
+
+function openInterviewModal(id) {
+  resultSchoolId = id;
+  const s = state.schools.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('interviewSchoolName').textContent = s.name;
+  document.getElementById('inputInterviewDate').value = s.interviewDate || '';
+  document.getElementById('inputInterviewTime').value = s.interviewTime || '09:00';
+  document.getElementById('inputInterviewLocation').value = s.interviewLocation || '';
+  document.getElementById('inputInterviewFormat').value = s.interviewFormat || '线下';
+  document.getElementById('inputInterviewNotes').value = s.interviewNotes || '';
+  openModal('modalInterview');
+}
+
+function saveInterview() {
+  const date = document.getElementById('inputInterviewDate').value;
+  const location = document.getElementById('inputInterviewLocation').value;
+  if (!date) { showToast('请选择面试日期'); return; }
+  if (!location) { showToast('请填写面试地点'); return; }
+
+  const s = state.schools.find(x => x.id === resultSchoolId);
+  if (!s) return;
+  s.status = 'interview';
+  s.interviewDate = date;
+  s.interviewTime = document.getElementById('inputInterviewTime').value;
+  s.interviewLocation = location;
+  s.interviewFormat = document.getElementById('inputInterviewFormat').value;
+  s.interviewNotes = document.getElementById('inputInterviewNotes').value.trim();
+  s.updatedAt = Date.now();
+  saveState();
+  closeModal('modalInterview');
+  render();
+}
+
+function deleteSchool(id) {
+  const s = state.schools.find(x => x.id === id);
+  if (!s) return;
+  // Use custom modal instead of confirm() which may be blocked in sandbox
+  showDeleteConfirm(s);
+}
+
+function showDeleteConfirm(s) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay active';
+  overlay.style.zIndex = '300';
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:400px">
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px">确认删除</div>
+      <div style="color:var(--text-dim);margin-bottom:20px">
+        确认删除「<strong style="color:var(--text)">${s.name}</strong>${s.college ? ' · ' + s.college : ''}」吗？此操作不可撤销。
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-ghost" id="cancelDeleteBtn">取消</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn">确认删除</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.getElementById('cancelDeleteBtn').onclick = () => overlay.remove();
+  document.getElementById('confirmDeleteBtn').onclick = () => {
+    state.schools = state.schools.filter(x => x.id !== s.id);
+    // tombstone so cloud sync doesn't resurrect the deleted record
+    if (!state.deleted) state.deleted = {};
+    state.deleted[s.id] = Date.now();
+    saveState();
+    render();
+    overlay.remove();
+    showToastSuccess(`已删除 ${s.name}`);
+  };
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.remove();
+  });
+}
+
+function saveHomeCity() {
+  state.homeCity = document.getElementById('homeCityInput').value.trim();
+  saveState();
+  render();
+}
+
+// Click outside to close modals
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => {
+    if (e.target === o) o.classList.remove('active');
+  });
+});
+
+// ===== Init =====
+loadState();
+render();
+initCloudSync();
+updateSyncStatus('synced');
+
+// Auto refresh every 10s for countdown
+setInterval(() => {
+  render();
+  updateSyncStatus('synced');
+}, 10000);
+</script>
+</body>
+</html>
