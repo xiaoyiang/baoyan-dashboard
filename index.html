@@ -344,8 +344,7 @@ body{
   .sidebar-title{display:none}
   .tab-label{display:none}
   .tab-count{display:none}
-  .sidebar .sidebar-add-btn{width:40px!important;height:40px;padding:0!important;font-size:0!important;justify-content:center;margin:0 auto}
-  .sidebar .sidebar-add-btn::before{content:'+';font-size:20px;line-height:1}
+  .sidebar-add-btn{font-size:16px;padding:9px}
   .content-wrapper{padding:10px 10px 40px}
   .content-area.all-mode{grid-template-columns:1fr}
   .col-section > div[id^="list"]{grid-template-columns:1fr}
@@ -387,39 +386,39 @@ body{
   <aside class="sidebar">
     <div class="sidebar-title">院校分类</div>
     <div class="sidebar-tabs">
-      <div class="tab active reviewing" data-tab="reviewing" role="button" tabindex="0" onclick="switchTab('reviewing')">
+      <div class="tab active reviewing" data-tab="reviewing" onclick="switchTab('reviewing')">
         <span class="tab-icon">📋</span>
         <span class="tab-label">审核中</span>
         <span class="tab-count" id="tabCountReviewing">0</span>
       </div>
-      <div class="tab interview" data-tab="interview" role="button" tabindex="0" onclick="switchTab('interview')">
+      <div class="tab interview" data-tab="interview" onclick="switchTab('interview')">
         <span class="tab-icon">🎯</span>
         <span class="tab-label">已获面试</span>
         <span class="tab-count" id="tabCountInterview">0</span>
       </div>
-      <div class="tab result" data-tab="result" role="button" tabindex="0" onclick="switchTab('result')">
+      <div class="tab result" data-tab="result" onclick="switchTab('result')">
         <span class="tab-icon">🏆</span>
         <span class="tab-label">面试结果</span>
         <span class="tab-count" id="tabCountResult">0</span>
       </div>
-      <div class="tab rejected" data-tab="rejected" role="button" tabindex="0" onclick="switchTab('rejected')">
+      <div class="tab rejected" data-tab="rejected" onclick="switchTab('rejected')">
         <span class="tab-icon">❌</span>
         <span class="tab-label">未获面试</span>
         <span class="tab-count" id="tabCountRejected">0</span>
       </div>
       <div class="sidebar-divider"></div>
-      <div class="tab" data-tab="all" role="button" tabindex="0" onclick="switchTab('all')">
+      <div class="tab" data-tab="all" onclick="switchTab('all')">
         <span class="tab-icon">📊</span>
         <span class="tab-label">全部</span>
         <span class="tab-count" id="tabCountAll">0</span>
       </div>
     </div>
     <div class="sidebar-divider"></div>
-    <button class="btn btn-primary sidebar-add-btn" style="width:100%" onclick="openAddModal()" aria-label="添加院校" title="添加院校">+ 添加院校</button>
+    <button class="btn btn-primary sidebar-add-btn" style="width:100%" onclick="openAddModal()">+ 添加院校</button>
   </aside>
   <div class="content-wrapper">
     <div class="settings-row" style="padding:0 0 8px;flex-wrap:wrap">
-      <label for="homeCityInput">🏠 出发城市：</label>
+      <span>🏠 出发城市：</span>
       <input class="form-input" id="homeCityInput" placeholder="如：武汉" style="max-width:100px" onchange="saveHomeCity()">
       <button class="btn btn-ghost btn-sm" id="cloudSyncBtn" onclick="openSyncModal()" style="margin-left:auto">☁️ 云同步</button>
       <button class="btn btn-ghost btn-sm" onclick="exportData()">📤 导出</button>
@@ -457,7 +456,7 @@ body{
   <div class="modal">
     <div class="modal-header">
       <h2 id="modalAddTitle">添加院校</h2>
-      <button class="modal-close" aria-label="关闭" onclick="closeModal('modalAdd')">&times;</button>
+      <button class="modal-close" onclick="closeModal('modalAdd')">&times;</button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -495,7 +494,7 @@ body{
   <div class="modal">
     <div class="modal-header">
       <h2>录入审核结果</h2>
-      <button class="modal-close" aria-label="关闭" onclick="closeModal('modalResult')">&times;</button>
+      <button class="modal-close" onclick="closeModal('modalResult')">&times;</button>
     </div>
     <div class="modal-body">
       <p style="margin-bottom:16px;font-size:14px;color:var(--text-dim)">
@@ -520,7 +519,7 @@ body{
   <div class="modal">
     <div class="modal-header">
       <h2>面试信息</h2>
-      <button class="modal-close" aria-label="关闭" onclick="closeModal('modalInterview')">&times;</button>
+      <button class="modal-close" onclick="closeModal('modalInterview')">&times;</button>
     </div>
     <div class="modal-body">
       <p style="margin-bottom:16px;font-size:14px;color:var(--text-dim)">
@@ -564,7 +563,7 @@ body{
   <div class="modal">
     <div class="modal-header">
       <h2>录入面试结果</h2>
-      <button class="modal-close" aria-label="关闭" onclick="closeModal('modalInterviewResult')">&times;</button>
+      <button class="modal-close" onclick="closeModal('modalInterviewResult')">&times;</button>
     </div>
     <div class="modal-body">
       <p style="margin-bottom:16px;font-size:14px;color:var(--text-dim)">
@@ -597,7 +596,7 @@ body{
   <div class="modal">
     <div class="modal-header">
       <h2>☁️ 跨设备云同步</h2>
-      <button class="modal-close" aria-label="关闭" onclick="closeModal('modalSync')">&times;</button>
+      <button class="modal-close" onclick="closeModal('modalSync')">&times;</button>
     </div>
     <div class="modal-body" id="syncModalBody">
       <!-- Filled by JS -->
@@ -607,7 +606,7 @@ body{
 
 <script>
 const STORAGE_KEY = 'baoyan_dashboard_v1';
-let state = { homeCity: '', homeCityUpdatedAt: 0, schools: [], deleted: {} };
+let state = { homeCity: '', schools: [], deleted: {} };
 let editingId = null;
 let resultSchoolId = null;
 let activeTab = 'reviewing';
@@ -624,7 +623,7 @@ if (bc) {
     if (e.data && e.data.type === 'update') {
       loadState();
       render();
-      refreshSyncStatus();
+      updateSyncStatus('synced');
     }
   };
 }
@@ -634,7 +633,7 @@ window.addEventListener('storage', (e) => {
   if (e.key === STORAGE_KEY && e.newValue) {
     loadState();
     render();
-    refreshSyncStatus();
+    updateSyncStatus('synced');
   }
 });
 
@@ -642,13 +641,13 @@ window.addEventListener('storage', (e) => {
 window.addEventListener('focus', () => {
   loadState();
   render();
-  refreshSyncStatus();
+  updateSyncStatus('synced');
 });
 window.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     loadState();
     render();
-    refreshSyncStatus();
+    updateSyncStatus('synced');
   }
 });
 
@@ -667,10 +666,6 @@ function updateSyncStatus(status) {
     dot.classList.add('offline');
     text.textContent = '离线模式';
   }
-}
-
-function refreshSyncStatus() {
-  updateSyncStatus(syncBucketId && lastSyncError ? 'offline' : 'synced');
 }
 
 // Toast notification (replaces alert)
@@ -748,9 +743,7 @@ function importData(event) {
       // Merge: keep existing, add imported (dedup by id)
       const existingIds = new Set(state.schools.map(s => s.id));
       let added = 0;
-      data.schools.forEach(rawSchool => {
-        const s = normalizeSchool(rawSchool);
-        if (!s.id) s.id = genId();
+      data.schools.forEach(s => {
         if (!existingIds.has(s.id)) {
           // fresh timestamp so the restored record beats any stale
           // delete-tombstone still lingering on other devices
@@ -758,13 +751,11 @@ function importData(event) {
           state.schools.push(s);
           // importing back a record overrides any old delete tombstone
           if (state.deleted) delete state.deleted[s.id];
-          existingIds.add(s.id);
           added++;
         }
       });
       if (data.homeCity && !state.homeCity) {
-        state.homeCity = String(data.homeCity);
-        state.homeCityUpdatedAt = Date.now();
+        state.homeCity = data.homeCity;
         const inp = document.getElementById('homeCityInput');
         if (inp) inp.value = data.homeCity;
       }
@@ -797,8 +788,9 @@ let lastSyncOk = 0;       // timestamp of last successful sync
 let lastSyncError = '';   // error message
 let isSaving = false;
 let pendingSave = false;
-let activeSavePromise = null;
 let cloudPollTimer = null;
+let rateLimitRemaining = 1000;  // kvdb.io rate limit counter
+let rateLimitBackoff = 0;      // extra delay (ms) when rate limited
 
 function logSync(msg) {
   console.log('[云同步]', msg);
@@ -807,7 +799,7 @@ function logSync(msg) {
 function initCloudSync() {
   // Check URL hash first (for sharing)
   const hash = window.location.hash;
-  const match = hash.match(/(?:^#|[&#])room=([A-Za-z0-9]{10,30})(?:$|&)/);
+  const match = hash.match(/room=([A-Za-z0-9]+)/);
   if (match) {
     syncBucketId = match[1];
     localStorage.setItem(SYNC_ROOM_KEY, syncBucketId);
@@ -816,7 +808,7 @@ function initCloudSync() {
   }
   // Check localStorage
   const savedRoom = localStorage.getItem(SYNC_ROOM_KEY);
-  if (savedRoom && /^[A-Za-z0-9]{10,30}$/.test(savedRoom)) {
+  if (savedRoom) {
     syncBucketId = savedRoom;
     enableCloudSync();
   }
@@ -832,8 +824,6 @@ function renderSyncModalBody() {
   if (syncBucketId) {
     // Already connected - show room info + sync status
     const shareUrl = window.location.origin + window.location.pathname + '#room=' + syncBucketId;
-    const safeRoomId = escapeHtml(syncBucketId);
-    const safeShareUrl = escapeHtml(shareUrl);
     const lastSyncText = lastSyncOk ? formatLastSync(lastSyncOk) : '尚未同步';
     const errBanner = lastSyncError
       ? `<div style="background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--red)">⚠️ ${escapeHtml(lastSyncError)}</div>`
@@ -848,15 +838,15 @@ function renderSyncModalBody() {
       <div class="form-group">
         <label>房间码</label>
         <div style="display:flex;gap:8px;align-items:center">
-          <input class="form-input" value="${safeRoomId}" readonly style="font-family:monospace;font-weight:700;letter-spacing:1px">
-          <button class="btn btn-ghost btn-sm" onclick="copyText(${inlineArg(syncBucketId)})">复制</button>
+          <input class="form-input" value="${syncBucketId}" readonly style="font-family:monospace;font-weight:700;letter-spacing:1px">
+          <button class="btn btn-ghost btn-sm" onclick="copyText('${syncBucketId}')">复制</button>
         </div>
       </div>
       <div class="form-group">
         <label>分享链接</label>
         <div style="display:flex;gap:8px;align-items:center">
-          <input class="form-input" value="${safeShareUrl}" readonly style="font-size:12px">
-          <button class="btn btn-ghost btn-sm" onclick="copyText(${inlineArg(shareUrl)})">复制</button>
+          <input class="form-input" value="${shareUrl}" readonly style="font-size:12px">
+          <button class="btn btn-ghost btn-sm" onclick="copyText('${shareUrl}')">复制</button>
         </div>
       </div>
       <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px;color:var(--text-dim);line-height:1.8">
@@ -883,14 +873,14 @@ function renderSyncModalBody() {
       <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px">
         <div style="font-size:14px;font-weight:600;margin-bottom:8px">① 创建同步房间</div>
         <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px">在一台设备上创建，获得房间码</div>
-        <button class="btn btn-primary" style="width:100%" onclick="createSyncRoom(event)">+ 创建同步房间</button>
+        <button class="btn btn-primary" style="width:100%" onclick="createSyncRoom()">+ 创建同步房间</button>
       </div>
       <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px">
         <div style="font-size:14px;font-weight:600;margin-bottom:8px">② 在另一台设备加入</div>
         <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px">输入上面创建的房间码（区分大小写）</div>
         <div style="display:flex;gap:8px">
           <input class="form-input" id="joinRoomInput" placeholder="输入22位房间码" style="font-family:monospace">
-          <button class="btn btn-ghost" onclick="joinSyncRoom(event)">加入</button>
+          <button class="btn btn-ghost" onclick="joinSyncRoom()">加入</button>
         </div>
       </div>
       <div style="margin-top:12px;font-size:12px;color:var(--text-muted);line-height:1.6;text-align:center">
@@ -913,59 +903,6 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function inlineArg(value) {
-  return escapeHtml(JSON.stringify(String(value)));
-}
-
-function normalizeSchool(raw) {
-  const s = raw && typeof raw === 'object' ? raw : {};
-  const validStatuses = new Set(['reviewing', 'interview', 'rejected']);
-  const validResults = new Set(Object.keys(IV_RESULT_META));
-  const text = value => value == null ? '' : String(value);
-  return {
-    ...s,
-    id: text(s.id),
-    name: text(s.name),
-    college: text(s.college),
-    major: text(s.major),
-    reviewDeadline: text(s.reviewDeadline),
-    status: validStatuses.has(s.status) ? s.status : 'reviewing',
-    interviewDate: text(s.interviewDate) || null,
-    interviewTime: text(s.interviewTime) || null,
-    interviewLocation: text(s.interviewLocation) || null,
-    interviewFormat: text(s.interviewFormat) || null,
-    interviewNotes: text(s.interviewNotes) || null,
-    interviewResult: validResults.has(s.interviewResult) ? s.interviewResult : null,
-    notes: text(s.notes),
-    createdAt: Number(s.createdAt) || 0,
-    updatedAt: Number(s.updatedAt) || 0
-  };
-}
-
-function syncComparable(value) {
-  const schools = (value.schools || []).map(normalizeSchool)
-    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
-  const deleted = Object.fromEntries(
-    Object.entries(value.deleted || {}).sort(([a], [b]) => a.localeCompare(b))
-  );
-  const comparable = {
-    homeCity: value.homeCity || '',
-    homeCityUpdatedAt: Number(value.homeCityUpdatedAt) || 0,
-    schools,
-    deleted
-  };
-  const canonicalize = item => {
-    if (Array.isArray(item)) return item.map(canonicalize);
-    if (item && typeof item === 'object') {
-      return Object.fromEntries(
-        Object.keys(item).sort().map(key => [key, canonicalize(item[key])])
-      );
-    }
-    return item;
-  };
-  return JSON.stringify(canonicalize(comparable));
-}
-
 function copyText(text) {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(text).then(() => showToastSuccess('已复制'));
@@ -979,9 +916,9 @@ function copyText(text) {
   }
 }
 
-function createSyncRoom(event) {
-  if (!event || !event.currentTarget) return;
-  const btn = event.currentTarget;
+function createSyncRoom() {
+  if (!event || !event.target) return;
+  const btn = event.target;
   btn.disabled = true;
   const origText = btn.textContent;
   btn.textContent = '创建中...';
@@ -1039,15 +976,14 @@ function createSyncRoomWithRetry(retries) {
   });
 }
 
-function joinSyncRoom(event) {
-  if (!event || !event.currentTarget) return;
+function joinSyncRoom() {
+  if (!event || !event.target) return;
   const input = document.getElementById('joinRoomInput');
   if (!input) return;
   const roomCode = input.value.trim();
   if (!roomCode) { showToast('请输入房间码'); return; }
-  if (!/^[A-Za-z0-9]{10,30}$/.test(roomCode)) { showToast('房间码格式不正确'); return; }
 
-  const btn = event.currentTarget;
+  const btn = event.target;
   btn.disabled = true;
   btn.textContent = '加入中...';
   logSync('正在加入房间: ' + roomCode);
@@ -1069,15 +1005,16 @@ function joinSyncRoom(event) {
       // If cloud has data, merge it in
       if (data && data.schools && data.schools.length > 0) {
         applyCloudData(data);
+        if (data.homeCity) state.homeCity = data.homeCity;
         lastCloudModified = data.lastModified || 0;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveToCloud(true);
         render();
         showToastSuccess(`已同步 ${data.schools.length} 所院校`);
+      } else {
+        // No data in cloud yet - keep local data
+        saveToCloud(true);
       }
-      // Persist the merged result, or initialize an empty room with local data.
-      return saveToCloud(true);
-    })
-    .then(() => {
       lastSyncOk = Date.now();
       lastSyncError = '';
       enableCloudSync();
@@ -1087,11 +1024,6 @@ function joinSyncRoom(event) {
     .catch(err => {
       logSync('加入失败: ' + err.message);
       lastSyncError = err.message;
-      if (syncBucketId === roomCode) {
-        syncBucketId = null;
-        localStorage.removeItem(SYNC_ROOM_KEY);
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
       showToast('加入失败：' + err.message);
       btn.disabled = false;
       btn.textContent = '加入';
@@ -1103,8 +1035,8 @@ function joinSyncRoom(event) {
 // hasn't finished uploading yet (e.g. 录入结果 being undone).
 function mergeSchools(cloudSchools, localSchools, tombstones) {
   const map = new Map();
-  (cloudSchools || []).map(normalizeSchool).filter(s => s.id).forEach(s => map.set(s.id, s));
-  (localSchools || []).map(normalizeSchool).filter(s => s.id).forEach(local => {
+  (cloudSchools || []).forEach(s => map.set(s.id, s));
+  (localSchools || []).forEach(local => {
     const cloud = map.get(local.id);
     if (!cloud) {
       map.set(local.id, local);   // local-only entry
@@ -1131,36 +1063,42 @@ function applyCloudData(data) {
   });
   state.deleted = del;
   state.schools = mergeSchools(data.schools || [], state.schools, del);
-  const cloudCityUpdatedAt = Number(data.homeCityUpdatedAt) || 0;
-  const localCityUpdatedAt = Number(state.homeCityUpdatedAt) || 0;
-  if (cloudCityUpdatedAt > localCityUpdatedAt || (!cloudCityUpdatedAt && !localCityUpdatedAt && data.homeCity)) {
-    state.homeCity = String(data.homeCity || '');
-    state.homeCityUpdatedAt = cloudCityUpdatedAt;
-  }
 }
 
 function saveToCloud(force) {
   if (!syncBucketId) return Promise.resolve();
   if (isSaving) {
     pendingSave = true;
-    return force ? activeSavePromise.then(() => saveToCloud(true)) : activeSavePromise;
+    return Promise.resolve();
   }
   isSaving = true;
   const data = { ...state, lastModified: Date.now() };
   logSync('上传数据...');
-  activeSavePromise = fetch(`${KVDB_BASE}/${syncBucketId}/${SYNC_KEY}`, {
+  return fetch(`${KVDB_BASE}/${syncBucketId}/${SYNC_KEY}`, {
     method: 'PUT',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(data)
   })
   .then(res => {
+    // Track rate limit
+    const rlRem = parseInt(res.headers.get('x-ratelimit-remaining'));
+    if (!isNaN(rlRem)) {
+      rateLimitRemaining = rlRem;
+      if (rlRem < 50) {
+        logSync('⚠️ 速率限制剩余: ' + rlRem + '，即将退避');
+        rateLimitBackoff = Math.min(rateLimitBackoff + 5000, 60000);
+      } else {
+        rateLimitBackoff = 0;
+      }
+    }
     if (res.ok) {
       lastCloudModified = data.lastModified;
       lastSyncOk = Date.now();
       lastSyncError = '';
-      logSync('上传成功');
-      refreshSyncStatus();
-      return true;
+      logSync('上传成功 (剩余额度:' + (isNaN(rlRem) ? '?' : rlRem) + ')');
+      updateSyncStatus('synced');
+    } else if (res.status === 429) {
+      throw new Error('请求过于频繁，已自动减速');
     } else {
       throw new Error('HTTP ' + res.status);
     }
@@ -1169,18 +1107,14 @@ function saveToCloud(force) {
     logSync('上传失败: ' + err.message);
     lastSyncError = err.message;
     updateSyncStatus('offline');
-    if (force) throw err;
-    return false;
   })
   .finally(() => {
     isSaving = false;
-    activeSavePromise = null;
     if (pendingSave) {
       pendingSave = false;
-      saveToCloud(false);
+      saveToCloud(true);
     }
   });
-  return activeSavePromise;
 }
 
 function loadFromCloud(showFeedback) {
@@ -1189,11 +1123,23 @@ function loadFromCloud(showFeedback) {
   logSync('拉取云端数据...');
   return fetch(`${KVDB_BASE}/${syncBucketId}/${SYNC_KEY}`)
     .then(res => {
+      // Track rate limit
+      const rlRem = parseInt(res.headers.get('x-ratelimit-remaining'));
+      if (!isNaN(rlRem)) {
+        rateLimitRemaining = rlRem;
+        if (rlRem < 50) {
+          logSync('⚠️ 速率限制剩余: ' + rlRem + '，已自动减速');
+          rateLimitBackoff = Math.min(rateLimitBackoff + 5000, 60000);
+        } else {
+          rateLimitBackoff = 0;
+        }
+      }
       if (res.status === 404) {
         logSync('云端无数据');
         if (showFeedback) showToast('云端暂无数据');
         return null;
       }
+      if (res.status === 429) throw new Error('请求过于频繁，已自动减速');
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     })
@@ -1202,15 +1148,15 @@ function loadFromCloud(showFeedback) {
       logSync('拉取成功: ' + (data.schools ? data.schools.length : 0) + ' 所院校');
       // Always merge data from cloud (not just when newer, to handle re-joins)
       const cloudSchools = data.schools || [];
-      const cloudComparable = syncComparable(data);
       applyCloudData(data);
+      if (data.homeCity) state.homeCity = data.homeCity;
       lastCloudModified = data.lastModified || Date.now();
       lastSyncOk = Date.now();
       lastSyncError = '';
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (syncComparable(state) !== cloudComparable) saveToCloud(false);
+      saveToCloud(true);
       render();
-    refreshSyncStatus();
+      updateSyncStatus('synced');
       if (showFeedback) showToastSuccess(`已同步 ${cloudSchools.length} 所院校`);
       renderSyncModalBody();
     })
@@ -1237,8 +1183,16 @@ function showToastSync(msg) {
 
 function enableCloudSync() {
   if (cloudPollTimer) clearInterval(cloudPollTimer);
-  cloudPollTimer = setInterval(loadFromCloud, 5000);
-  refreshSyncStatus();
+  // Poll every 30s base; back off further when rate-limited
+  const pollInterval = 30000 + rateLimitBackoff;
+  cloudPollTimer = setInterval(() => {
+    if (rateLimitBackoff > 0) {
+      logSync('速率限制退避中，跳过本次轮询');
+      return;
+    }
+    loadFromCloud();
+  }, pollInterval);
+  updateSyncStatus('synced');
   loadFromCloud();
 }
 
@@ -1250,8 +1204,6 @@ function disableCloudSync() {
   syncBucketId = null;
   localStorage.removeItem(SYNC_ROOM_KEY);
   history.replaceState(null, '', window.location.pathname + window.location.search);
-  lastSyncError = '';
-  updateSyncStatus('synced');
   renderSyncModalBody();
   showToastSuccess('已退出云同步');
 }
@@ -1352,15 +1304,18 @@ function loadState() {
   } catch(e) { console.error(e); }
   if (!state.schools) state.schools = [];
   if (!state.homeCity) state.homeCity = '';
-  if (!state.homeCityUpdatedAt) state.homeCityUpdatedAt = 0;
   if (!state.deleted) state.deleted = {};
-  state.schools = state.schools.filter(s => s && typeof s === 'object').map(normalizeSchool).filter(s => s.id);
+  // prune tombstones older than 30 days
+  const cutoff = Date.now() - 30 * 86400000;
+  Object.keys(state.deleted).forEach(id => {
+    if (state.deleted[id] < cutoff) delete state.deleted[id];
+  });
 }
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   notifySync();
   saveToCloud();
-    refreshSyncStatus();
+  updateSyncStatus('synced');
 }
 function genId() {
   return Date.now().toString(36) + Math.random().toString(36).substr(2,5);
@@ -1557,7 +1512,7 @@ function renderBanner() {
 
   let html = '';
   if (overdue.length > 0) {
-    const names = overdue.map(s => escapeHtml(s.name)).join('、');
+    const names = overdue.map(s => s.name).join('、');
     html += `<div class="banner">
       <span class="banner-icon">⚠️</span>
       <span><strong class="schools">${names}</strong> 的审核已过期，请尽快录入审核结果</span>
@@ -1565,7 +1520,7 @@ function renderBanner() {
     </div>`;
   }
   if (todayDue.length > 0) {
-    const parts = todayDue.map(s => `<strong style="color:var(--amber)">${escapeHtml(s.name)}</strong> ${remainingText(s.reviewDeadline)}`);
+    const parts = todayDue.map(s => `<strong style="color:var(--amber)">${s.name}</strong> ${remainingText(s.reviewDeadline)}`);
     html += `<div class="banner" style="background:var(--amber-bg);border-color:rgba(210,153,34,.3)">
       <span class="banner-icon">📌</span>
       <span>距审核截止：${parts.join('；')}</span>
@@ -1611,14 +1566,6 @@ function renderColumn(status) {
 }
 
 function createCard(s, status) {
-  const safeName = escapeHtml(s.name);
-  const safeCollege = escapeHtml(s.college || '');
-  const safeMajor = escapeHtml(s.major || '');
-  const safeNotes = escapeHtml(s.notes || '');
-  const safeInterviewLocation = escapeHtml(s.interviewLocation || '');
-  const safeInterviewFormat = escapeHtml(s.interviewFormat || '');
-  const safeInterviewNotes = escapeHtml(s.interviewNotes || '');
-  const safeInterviewTime = escapeHtml(s.interviewTime || '');
   // Determine urgency
   let uClass;
   if (status === 'reviewing') {
@@ -1641,7 +1588,7 @@ function createCard(s, status) {
 
   // Status band info
   const statusInfo = {
-    reviewing: { icon: '📝', text: safeName },
+    reviewing: { icon: '📝', text: s.name },
     interview: { icon: '🎯', text: '已获面试' },
     result:    { icon: '🏆', text: '面试结果' },
     rejected:  { icon: '❌', text: '未通过' }
@@ -1691,16 +1638,16 @@ function createCard(s, status) {
     }
 
     info = `
-      <div class="card-info-row"><span class="label">截止</span><span class="val">${formatDateCN(s.reviewDeadline)} ${weekdayStr(s.reviewDeadline)}</span></div>
+      <div class="card-info-row"><span class="label">截止</span><span class="val">${formatDateCN(s.reviewDeadline)} ${weekdayStr(s.reviewDeadline)}${s.reviewDeadline.includes('T') ? ' ' + s.reviewDeadline.split('T')[1].substring(0,5) : ''}</span></div>
     `;
-    if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${safeCollege}</span></div>`;
-    if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${safeMajor}</span></div>`;
-    if (s.notes) info += `<div class="card-info-row"><span class="label">备注</span><span class="val">${safeNotes}</span></div>`;
+    if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${s.college}</span></div>`;
+    if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${s.major}</span></div>`;
+    if (s.notes) info += `<div class="card-info-row"><span class="label">备注</span><span class="val">${s.notes}</span></div>`;
 
     if (isReviewOverdue(s.reviewDeadline)) {
-      bottom = `<button class="btn btn-danger btn-sm" onclick="openResultModal(${inlineArg(s.id)})">⚠️ 录入结果</button>`;
+      bottom = `<button class="btn btn-danger btn-sm" onclick="openResultModal('${s.id}')">⚠️ 录入结果</button>`;
     } else {
-      bottom = `<button class="btn btn-amber btn-sm" onclick="openResultModal(${inlineArg(s.id)})">📝 录入结果</button>`;
+      bottom = `<button class="btn btn-amber btn-sm" onclick="openResultModal('${s.id}')">📝 录入结果</button>`;
     }
   } else if (status === 'interview') {
     cdLabel = '距面试';
@@ -1727,12 +1674,12 @@ function createCard(s, status) {
       }
 
       info = `
-        <div class="card-info-row"><span class="label">日期</span><span class="val">${formatDateCN(s.interviewDate)} ${weekdayStr(s.interviewDate)}${s.interviewTime ? ' ' + safeInterviewTime : ''}</span></div>
+        <div class="card-info-row"><span class="label">日期</span><span class="val">${formatDateCN(s.interviewDate)} ${weekdayStr(s.interviewDate)}${s.interviewTime ? ' ' + s.interviewTime : ''}</span></div>
       `;
-      if (s.interviewLocation) info += `<div class="card-info-row"><span class="label">地点</span><span class="val">${safeInterviewLocation}</span></div>`;
-      if (s.interviewFormat) info += `<div class="card-info-row"><span class="label">形式</span><span class="val">${safeInterviewFormat}</span></div>`;
-      if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${safeCollege}</span></div>`;
-      if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${safeMajor}</span></div>`;
+      if (s.interviewLocation) info += `<div class="card-info-row"><span class="label">地点</span><span class="val">${s.interviewLocation}</span></div>`;
+      if (s.interviewFormat) info += `<div class="card-info-row"><span class="label">形式</span><span class="val">${s.interviewFormat}</span></div>`;
+      if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${s.college}</span></div>`;
+      if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${s.major}</span></div>`;
 
       const rec = getTicketRec(s);
       if (rec && s.interviewFormat !== '线上') {
@@ -1742,7 +1689,7 @@ function createCard(s, status) {
           <div class="ticket-detail">
             ${rec.saleText}<br>
             🚆 出发：<strong>${formatDateCN(rec.departDate)}</strong>（${rec.departNote}）<br>
-            🏠 ${escapeHtml(rec.homeCity)} → ${escapeHtml(rec.destCity)}<br>
+            🏠 ${rec.homeCity} → ${rec.destCity}<br>
             ↩️ 返程：${formatDateCN(rec.returnDate)}
           </div>
           <div class="ticket-action"><a href="https://www.12306.cn/index/" target="_blank">前往12306购票 →</a></div>
@@ -1757,14 +1704,14 @@ function createCard(s, status) {
       // Interview finished -> allow recording the result
       if (interviewOver(s)) {
         bottom = s.interviewResult
-          ? `<button class="btn btn-ghost btn-sm" onclick="openInterviewResultModal(${inlineArg(s.id)})">${IV_RESULT_META[s.interviewResult].emoji} 结果：${IV_RESULT_META[s.interviewResult].text} · 修改</button>`
-          : `<button class="btn btn-primary btn-sm" onclick="openInterviewResultModal(${inlineArg(s.id)})">🏆 录入面试结果</button>`;
+          ? `<button class="btn btn-ghost btn-sm" onclick="openInterviewResultModal('${s.id}')">${IV_RESULT_META[s.interviewResult].emoji} 结果：${IV_RESULT_META[s.interviewResult].text} · 修改</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="openInterviewResultModal('${s.id}')">🏆 录入面试结果</button>`;
       }
     } else {
       cdNum = '待填';
       cdUnit = '面试信息';
       cdPanelClass = 'passed';
-      bottom = `<button class="btn btn-green btn-sm" onclick="openInterviewModal(${inlineArg(s.id)})">📝 填写面试信息</button>`;
+      bottom = `<button class="btn btn-green btn-sm" onclick="openInterviewModal('${s.id}')">📝 填写面试信息</button>`;
     }
   } else if (status === 'rejected') {
     cdLabel = '结果';
@@ -1773,8 +1720,8 @@ function createCard(s, status) {
     cdSub = formatDateCN(s.reviewDeadline);
     cdPanelClass = 'passed';
     info = `<div class="card-info-row"><span class="label">截止</span><span class="val">${formatDateCN(s.reviewDeadline)}</span></div>`;
-    if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${safeCollege}</span></div>`;
-    if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${safeMajor}</span></div>`;
+    if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${s.college}</span></div>`;
+    if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${s.major}</span></div>`;
   } else if (status === 'result') {
     cdLabel = '面试结果';
     const rm = s.interviewResult ? IV_RESULT_META[s.interviewResult] : null;
@@ -1791,20 +1738,20 @@ function createCard(s, status) {
       cdPanelClass = 'passed';
     }
     info = `
-      <div class="card-info-row"><span class="label">面试</span><span class="val">${formatDateCN(s.interviewDate)}${s.interviewTime ? ' ' + safeInterviewTime : ''}</span></div>
+      <div class="card-info-row"><span class="label">面试</span><span class="val">${formatDateCN(s.interviewDate)}${s.interviewTime ? ' ' + s.interviewTime : ''}</span></div>
     `;
-    if (s.interviewLocation) info += `<div class="card-info-row"><span class="label">地点</span><span class="val">${safeInterviewLocation}</span></div>`;
-    if (s.interviewFormat) info += `<div class="card-info-row"><span class="label">形式</span><span class="val">${safeInterviewFormat}</span></div>`;
-    if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${safeCollege}</span></div>`;
-    if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${safeMajor}</span></div>`;
-    if (s.interviewNotes) info += `<div class="card-info-row"><span class="label">备注</span><span class="val">${safeInterviewNotes}</span></div>`;
+    if (s.interviewLocation) info += `<div class="card-info-row"><span class="label">地点</span><span class="val">${s.interviewLocation}</span></div>`;
+    if (s.interviewFormat) info += `<div class="card-info-row"><span class="label">形式</span><span class="val">${s.interviewFormat}</span></div>`;
+    if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${s.college}</span></div>`;
+    if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${s.major}</span></div>`;
+    if (s.interviewNotes) info += `<div class="card-info-row"><span class="label">备注</span><span class="val">${s.interviewNotes}</span></div>`;
     bottom = s.interviewResult
-      ? `<button class="btn btn-ghost btn-sm" onclick="openInterviewResultModal(${inlineArg(s.id)})">✏️ 修改结果</button>`
-      : `<button class="btn btn-primary btn-sm" onclick="openInterviewResultModal(${inlineArg(s.id)})">🏆 录入面试结果</button>`;
+      ? `<button class="btn btn-ghost btn-sm" onclick="openInterviewResultModal('${s.id}')">✏️ 修改结果</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="openInterviewResultModal('${s.id}')">🏆 录入面试结果</button>`;
   }
 
-  const editBtn = `<button class="icon-btn" title="编辑" aria-label="编辑 ${safeName}" onclick="openEditModal(${inlineArg(s.id)})">✏️</button>`;
-  const deleteBtn = `<button class="icon-btn danger" title="删除" aria-label="删除 ${safeName}" onclick="deleteSchool(${inlineArg(s.id)})">🗑️</button>`;
+  const editBtn = `<button class="icon-btn" title="编辑" onclick="openEditModal('${s.id}')">✏️</button>`;
+  const deleteBtn = `<button class="icon-btn danger" title="删除" onclick="deleteSchool('${s.id}')">🗑️</button>`;
 
   // Small status pill only for non-reviewing cards (reviewing band color already tells status)
   let pillText = statusInfo.text;
@@ -1823,7 +1770,7 @@ function createCard(s, status) {
     <div class="card-actions">${editBtn}${deleteBtn}</div>
     <div class="card-status-band ${status}">
       <span class="status-icon">${statusInfo.icon}</span>
-      <span class="status-text">${safeName}</span>
+      <span class="status-text">${s.name}</span>
       ${statusPill}
     </div>
     <div class="card-main">
@@ -1993,15 +1940,13 @@ function deleteSchool(id) {
 
 function showDeleteConfirm(s) {
   const overlay = document.createElement('div');
-  const safeName = escapeHtml(s.name);
-  const safeCollege = escapeHtml(s.college || '');
   overlay.className = 'modal-overlay active';
   overlay.style.zIndex = '300';
   overlay.innerHTML = `
     <div class="modal" style="max-width:400px">
       <div style="font-size:18px;font-weight:700;margin-bottom:8px">确认删除</div>
       <div style="color:var(--text-dim);margin-bottom:20px">
-        确认删除「<strong style="color:var(--text)">${safeName}</strong>${s.college ? ' · ' + safeCollege : ''}」吗？此操作不可撤销。
+        确认删除「<strong style="color:var(--text)">${s.name}</strong>${s.college ? ' · ' + s.college : ''}」吗？此操作不可撤销。
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end">
         <button class="btn btn-ghost" id="cancelDeleteBtn">取消</button>
@@ -2028,7 +1973,6 @@ function showDeleteConfirm(s) {
 
 function saveHomeCity() {
   state.homeCity = document.getElementById('homeCityInput').value.trim();
-  state.homeCityUpdatedAt = Date.now();
   saveState();
   render();
 }
@@ -2040,33 +1984,16 @@ document.querySelectorAll('.modal-overlay').forEach(o => {
   });
 });
 
-document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      switchTab(tab.dataset.tab);
-    }
-  });
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  document.querySelectorAll('.modal-overlay.active').forEach(overlay => {
-    if (overlay.id) overlay.classList.remove('active');
-    else overlay.remove();
-  });
-});
-
 // ===== Init =====
 loadState();
 render();
 initCloudSync();
-refreshSyncStatus();
+updateSyncStatus('synced');
 
 // Auto refresh every 10s for countdown
 setInterval(() => {
   render();
-  refreshSyncStatus();
+  updateSyncStatus('synced');
 }, 10000);
 </script>
 </body>
