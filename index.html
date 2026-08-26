@@ -1722,6 +1722,9 @@ function createCard(s, status) {
     info = `<div class="card-info-row"><span class="label">截止</span><span class="val">${formatDateCN(s.reviewDeadline)}</span></div>`;
     if (s.college) info += `<div class="card-info-row"><span class="label">学院</span><span class="val">${s.college}</span></div>`;
     if (s.major) info += `<div class="card-info-row"><span class="label">专业</span><span class="val">${s.major}</span></div>`;
+    if (s.notes) info += `<div class="card-info-row"><span class="label">备注</span><span class="val">${s.notes}</span></div>`;
+    // Allow changing status back to interview (e.g. result was recorded by mistake)
+    bottom = `<button class="btn btn-green btn-sm" onclick="openInterviewModal('${s.id}')">🎯 改为获得面试</button>`;
   } else if (status === 'result') {
     cdLabel = '面试结果';
     const rm = s.interviewResult ? IV_RESULT_META[s.interviewResult] : null;
